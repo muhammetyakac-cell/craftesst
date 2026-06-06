@@ -12,9 +12,12 @@ import { Textarea } from "@/components/ui/textarea"
 import { Wrench, MapPin, Clock, Lock, Unlock, ArrowLeft, Phone, Mail, User, AlertTriangle, FileText, Upload, Trash2, Image as ImageIcon } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { spendTokenToUnlock, submitOrUpdateProposal } from '@/app/actions/tokens'
+import { WithdrawProposalButton } from '@/components/shared/WithdrawProposalButton'
 import { getOrCreateChatRoom } from '@/app/actions/chat'
 import { compressImage } from '@/lib/image-compress'
+import Image from 'next/image'
 import { ChatBox } from '@/components/chat/ChatBox'
+import { uploadSecureImage } from '@/app/actions/upload'
 
 export default function FeedDetailPage({
   params,
@@ -42,6 +45,7 @@ export default function FeedDetailPage({
   const [attachments, setAttachments] = useState<string[]>([])
   const [uploading, setUploading] = useState(false)
   const [proposalStatus, setProposalStatus] = useState<string | null>(null)
+  const [proposalDbId, setProposalDbId] = useState<number | null>(null)
   
   // Chat Room
   const [chatRoomId, setChatRoomId] = useState<string | null>(null)
@@ -88,6 +92,7 @@ export default function FeedDetailPage({
         setProposalDays(proposal.estimated_days?.toString() || '')
         setAttachments(proposal.attachments || [])
         setProposalStatus(proposal.status)
+        setProposalDbId(proposal.id)
         
         // İş kabul edildiyse sohbet odasını başlat
         if (proposal.status === 'ACCEPTED' && jobData) {
@@ -179,21 +184,15 @@ export default function FeedDetailPage({
       for (let i = 0; i < files.length; i++) {
         const file = files[i]
         const compressedFile = await compressImage(file)
-        const fileExt = compressedFile instanceof File ? compressedFile.name.split('.').pop() : 'jpg'
-        const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`
-        const filePath = `${user.id}/${fileName}`
+        const formData = new FormData()
+        formData.append('file', compressedFile as Blob)
+        formData.append('bucket', 'proposal-attachments')
+        
+        const { url, error: uploadError } = await uploadSecureImage(formData)
 
-        const { error: uploadError } = await supabase.storage
-          .from('proposal-attachments')
-          .upload(filePath, compressedFile)
+        if (uploadError || !url) throw new Error(uploadError || 'Upload failed')
 
-        if (uploadError) throw uploadError
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('proposal-attachments')
-          .getPublicUrl(filePath)
-
-        urls.push(publicUrl)
+        urls.push(url)
       }
 
       setAttachments(prev => [...prev, ...urls])
@@ -267,7 +266,7 @@ export default function FeedDetailPage({
   if (loading) {
     return (
       <div className="flex-1 flex items-center justify-center bg-gray-50">
-        <div className="animate-pulse text-gray-400">Yükleniyor...</div>
+        <div className="animate-pulse text-muted-foreground">Yükleniyor...</div>
       </div>
     )
   }
@@ -332,8 +331,8 @@ export default function FeedDetailPage({
                 <h3 className="text-sm font-semibold text-gray-700 mb-2">İş Görselleri</h3>
                 <div className="flex gap-2 flex-wrap">
                   {job.photos.map((url: string, idx: number) => (
-                    <a key={idx} href={url} target="_blank" rel="noreferrer" className="h-20 w-20 rounded-xl overflow-hidden border border-gray-200 block hover:scale-[1.02] transition-transform bg-gray-50">
-                      <img src={url} alt="iş resmi" className="object-cover w-full h-full" />
+                    <a key={idx} href={url} target="_blank" rel="noreferrer" className="relative h-20 w-20 rounded-xl overflow-hidden border border-gray-200 block hover:scale-[1.02] transition-transform bg-gray-50">
+                      <Image src={url} alt="iş resmi" fill className="object-cover" sizes="80px" />
                     </a>
                   ))}
                 </div>
@@ -458,7 +457,7 @@ export default function FeedDetailPage({
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteAttachment(url)}
-                                  className="text-gray-400 hover:text-red-500 bg-transparent border-0 cursor-pointer"
+                                  className="text-muted-foreground hover:text-red-500 bg-transparent border-0 cursor-pointer"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -488,13 +487,18 @@ export default function FeedDetailPage({
                         </div>
                       </div>
 
-                      <Button
-                        type="submit"
-                        className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold h-11 rounded-lg"
-                        disabled={proposalLoading || uploading}
-                      >
-                        {proposalLoading ? 'Gönderiliyor...' : 'Teklifi Kaydet'}
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          type="submit"
+                          className="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold h-11 rounded-lg"
+                          disabled={proposalLoading || uploading}
+                        >
+                          {proposalLoading ? 'Gönderiliyor...' : 'Teklifi Kaydet'}
+                        </Button>
+                        {proposalStatus === 'PENDING' && proposalDbId && (
+                          <WithdrawProposalButton proposalId={proposalDbId} />
+                        )}
+                      </div>
                     </form>
                   </div>
                   )}
@@ -508,18 +512,18 @@ export default function FeedDetailPage({
                   <div className="bg-gray-50 rounded-xl p-5 space-y-3 border border-gray-200">
                     <div className="flex items-center gap-3">
                       <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
-                        <User className="h-5 w-5 text-gray-400" />
+                        <User className="h-5 w-5 text-muted-foreground" />
                       </div>
                       <div>
-                        <p className="font-semibold text-gray-400">████████████</p>
-                        <p className="text-sm text-gray-300">Müşteri</p>
+                        <p className="font-semibold text-muted-foreground">████████████</p>
+                        <p className="text-sm text-muted-foreground">Müşteri</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 text-gray-300">
+                    <div className="flex items-center gap-3 text-muted-foreground">
                       <Mail className="h-4 w-4" />
                       <span>████@████████.com</span>
                     </div>
-                    <div className="flex items-center gap-3 text-gray-300">
+                    <div className="flex items-center gap-3 text-muted-foreground">
                       <Phone className="h-4 w-4" />
                       <span>+32 ●●● ●●● ●●●</span>
                     </div>
@@ -545,7 +549,7 @@ export default function FeedDetailPage({
                     )}
                   </Button>
 
-                  <p className="text-xs text-gray-400 text-center">
+                  <p className="text-xs text-muted-foreground text-center">
                     Kalan bakiyeniz: {professional?.token_balance || 0} token
                     {professional && professional.token_balance < tokenCost && (
                       <> · <Link href={`/${locale}/wallet`} className="text-blue-600 hover:underline">Token satın alın</Link></>

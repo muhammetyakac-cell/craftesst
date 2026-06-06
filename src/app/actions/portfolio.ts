@@ -2,13 +2,14 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { logger } from '@/lib/logger';
 
 export async function uploadPortfolioImage(imageUrl: string, description: string = '', budget?: number) {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    throw new Error('Not authenticated');
+    return { error: 'Not authenticated' };
   }
 
   // Get professional ID
@@ -19,7 +20,7 @@ export async function uploadPortfolioImage(imageUrl: string, description: string
     .single();
 
   if (proError || !professional) {
-    throw new Error('Professional profile not found');
+    return { error: 'Professional profile not found' };
   }
 
   const { error } = await supabase
@@ -32,11 +33,13 @@ export async function uploadPortfolioImage(imageUrl: string, description: string
     });
 
   if (error) {
-    throw new Error('Failed to insert portfolio item');
+    logger.error(error, { extra: { message: 'Portfolio insert failed', professionalId: professional.id } })
+    return { error: 'PORTFOLIO_INSERT_FAILED', details: error.message };
   }
 
   revalidatePath('/[locale]/(shared)/settings', 'layout');
   revalidatePath('/[locale]/(shared)/profile/[slug]', 'page');
+  return { success: true };
 }
 
 export async function deletePortfolioImage(portfolioId: string) {
@@ -44,7 +47,7 @@ export async function deletePortfolioImage(portfolioId: string) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    throw new Error('Not authenticated');
+    return { error: 'Not authenticated' };
   }
 
   // Get professional ID
@@ -55,7 +58,7 @@ export async function deletePortfolioImage(portfolioId: string) {
     .single();
 
   if (proError || !professional) {
-    throw new Error('Professional profile not found');
+    return { error: 'Professional profile not found' };
   }
 
   const { error } = await supabase
@@ -65,9 +68,11 @@ export async function deletePortfolioImage(portfolioId: string) {
     .eq('professional_id', professional.id); // extra safety check
 
   if (error) {
-    throw new Error('Failed to delete portfolio item');
+    logger.error(error, { extra: { message: 'Portfolio delete failed', professionalId: professional.id, portfolioId } })
+    return { error: 'PORTFOLIO_DELETE_FAILED', details: error.message };
   }
 
   revalidatePath('/[locale]/(shared)/settings', 'layout');
   revalidatePath('/[locale]/(shared)/profile/[slug]', 'page');
+  return { success: true };
 }

@@ -8,12 +8,14 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
+import { EmptyState } from '@/components/ui/empty-state'
 import { Wrench, ArrowLeft, MapPin, Clock, Users, Mail, Phone, CheckCircle, XCircle, Star, AlertTriangle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { acceptProposal, rejectProposal } from '@/app/actions/proposals'
 import { completeJobAndLeaveReview } from '@/app/actions/reviews'
 import { getOrCreateChatRoom } from '@/app/actions/chat'
 import { ChatBox } from '@/components/chat/ChatBox'
+import { useTranslation } from '@/components/providers/I18nProvider'
 
 export default function JobDetailPage({
   params,
@@ -23,6 +25,7 @@ export default function JobDetailPage({
   const { locale, id } = use(params)
   const router = useRouter()
   const supabase = createClient()
+  const { t } = useTranslation()
 
   const [job, setJob] = useState<any>(null)
   const [proposals, setProposals] = useState<any[]>([])
@@ -167,8 +170,8 @@ export default function JobDetailPage({
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-gray-50">
-        <div className="animate-pulse text-gray-400">Yükleniyor...</div>
+      <div className="flex-1 flex items-center justify-center bg-gray-50 dark:bg-slate-900 min-h-screen">
+        <div className="animate-pulse text-muted-foreground dark:text-gray-500">Yükleniyor...</div>
       </div>
     )
   }
@@ -178,11 +181,11 @@ export default function JobDetailPage({
   const acceptedProposal = proposals.find(p => p.status === 'ACCEPTED')
 
   return (
-    <div className="flex-1 bg-gray-50 min-h-screen pb-12">
+    <div className="flex-1 bg-gray-50 dark:bg-slate-900 min-h-screen pb-12">
 
 
       <div className="max-w-3xl mx-auto px-6 py-8">
-        <Link href={`/${locale}/jobs`} className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 mb-6">
+        <Link href={`/${locale}/jobs`} className="inline-flex items-center text-sm text-gray-500 dark:text-muted-foreground hover:text-gray-700 dark:hover:text-muted-foreground mb-6">
           <ArrowLeft className="mr-1.5 h-4 w-4" /> Taleplerime Dön
         </Link>
 
@@ -201,29 +204,29 @@ export default function JobDetailPage({
         )}
 
         {/* İlan Bilgisi Kartı */}
-        <Card className="shadow-sm border-0 overflow-hidden mb-6">
+        <Card className="shadow-sm border-0 overflow-hidden mb-6 bg-white dark:bg-slate-950">
           <div className="px-6 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 text-white">
             <div className="flex items-center justify-between">
               <h1 className="text-xl font-bold">{job.title}</h1>
-              <Badge className={`${statusColors[job.status]} border-0 font-semibold px-3 py-1 text-xs`}>
+              <Badge className={`${statusColors[job.status]} border-0 font-semibold px-3 py-1 text-xs dark:bg-slate-800 dark:text-muted-foreground`}>
                 {job.status === 'OPEN' ? 'Açık' : job.status === 'IN_PROGRESS' ? 'Devam Ediyor' : job.status === 'COMPLETED' ? 'Tamamlandı' : 'İptal Edildi'}
               </Badge>
             </div>
           </div>
           <CardContent className="pt-6 space-y-4">
             <div className="flex flex-wrap gap-3">
-              <Badge variant="outline" className="text-gray-600 border-gray-200"><MapPin className="mr-1 h-3 w-3" /> {job.city} {job.postal_code}</Badge>
-              <Badge variant="outline" className="text-gray-600 border-gray-200"><Clock className="mr-1 h-3 w-3" /> {new Date(job.created_at).toLocaleDateString('tr-TR')}</Badge>
-              <Badge variant="outline" className="text-gray-600 border-gray-200">{urgencyLabels[job.urgency]}</Badge>
-              <Badge variant="outline" className="text-gray-600 border-gray-200">💰 {budgetLabels[job.budget]}</Badge>
+              <Badge variant="outline" className="text-gray-600 dark:text-muted-foreground border-gray-200 dark:border-slate-700"><MapPin className="mr-1 h-3 w-3" /> {job.city} {job.postal_code}</Badge>
+              <Badge variant="outline" className="text-gray-600 dark:text-muted-foreground border-gray-200 dark:border-slate-700"><Clock className="mr-1 h-3 w-3" /> {new Date(job.created_at).toLocaleDateString('tr-TR')}</Badge>
+              <Badge variant="outline" className="text-gray-600 dark:text-muted-foreground border-gray-200 dark:border-slate-700">{urgencyLabels[job.urgency]}</Badge>
+              <Badge variant="outline" className="text-gray-600 dark:text-muted-foreground border-gray-200 dark:border-slate-700">💰 {budgetLabels[job.budget]}</Badge>
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-gray-700 mb-2">Açıklama</h3>
-              <p className="text-gray-600 leading-relaxed whitespace-pre-wrap">{job.description}</p>
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-muted-foreground mb-2">Açıklama</h3>
+              <p className="text-gray-600 dark:text-muted-foreground leading-relaxed whitespace-pre-wrap">{job.description}</p>
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-gray-700 mb-2">Kategori</h3>
-              <Badge className="bg-blue-50 text-blue-700 border-blue-200">{job.service_categories?.name_en}</Badge>
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-muted-foreground mb-2">Kategori</h3>
+              <Badge className="bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-900">{job.service_categories?.name_en}</Badge>
             </div>
           </CardContent>
         </Card>
@@ -231,7 +234,7 @@ export default function JobDetailPage({
         {/* SOHBET KUTUSU (Eğer teklif kabul edildiyse) */}
         {(job.status === 'IN_PROGRESS' || job.status === 'COMPLETED') && acceptedProposal && chatRoomId && (
           <div className="mb-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
               💬 {acceptedProposal.professionals?.display_name} ile Canlı Sohbet
             </h3>
             <ChatBox 
@@ -244,11 +247,11 @@ export default function JobDetailPage({
 
         {/* İŞ DEVAM EDİYORSA: TAMAMLAMA & DEĞERLENDİRME ALANI */}
         {job.status === 'IN_PROGRESS' && acceptedProposal && (
-          <Card className="border-0 shadow-md bg-blue-50/50 mb-8 border-l-4 border-blue-500">
+          <Card className="border-0 shadow-md bg-blue-50/50 dark:bg-slate-900/50 mb-8 border-l-4 border-blue-500">
             <CardContent className="p-6 space-y-4">
               <div>
-                <h3 className="font-bold text-blue-900 text-base">İş Yapım Aşamasında 🛠️</h3>
-                <p className="text-sm text-blue-700 mt-1">
+                <h3 className="font-bold text-blue-900 dark:text-blue-400 text-base">İş Yapım Aşamasında 🛠️</h3>
+                <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
                   Bu iş için <strong>{acceptedProposal.professionals?.display_name}</strong> usta ile anlaştınız.
                   İş tamamlandığında usta hakkında değerlendirme yapabilir ve ilanı kapatabilirsiniz.
                 </p>
@@ -262,8 +265,8 @@ export default function JobDetailPage({
                   <CheckCircle className="mr-1.5 h-4 w-4" /> İşi Tamamlandı Olarak İşaretle
                 </Button>
               ) : (
-                <form onSubmit={(e) => handleCompleteJob(e, acceptedProposal.professional_id)} className="space-y-4 bg-white p-5 rounded-xl border border-blue-100 shadow-inner">
-                  <h4 className="font-bold text-gray-900 text-sm">Ustayı Değerlendirin</h4>
+                <form onSubmit={(e) => handleCompleteJob(e, acceptedProposal.professional_id)} className="space-y-4 bg-white dark:bg-slate-950 p-5 rounded-xl border border-blue-100 dark:border-slate-800 shadow-inner">
+                  <h4 className="font-bold text-gray-900 dark:text-white text-sm">Ustayı Değerlendirin</h4>
                   
                   {/* Yıldızlar */}
                   <div className="space-y-1">
@@ -277,7 +280,7 @@ export default function JobDetailPage({
                           className="hover:scale-110 transition-transform"
                         >
                           <Star 
-                            className={`h-7 w-7 ${star <= rating ? 'fill-amber-400 text-amber-400' : 'text-gray-300'}`} 
+                            className={`h-7 w-7 ${star <= rating ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground'}`} 
                           />
                         </button>
                       ))}
@@ -321,16 +324,17 @@ export default function JobDetailPage({
         )}
 
         {/* Gelen Teklifler */}
-        <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
           <Users className="h-5 w-5 text-blue-600" /> Gelen Teklifler ({proposals?.length || 0})
         </h2>
         {(!proposals || proposals.length === 0) ? (
-          <Card className="border-dashed border-2 border-gray-200">
-            <CardContent className="py-12 text-center text-gray-400">
-              <Users className="h-8 w-8 mx-auto mb-3 text-gray-300" />
-              <p>Henüz teklif gelmedi. Ustalar talebinizi incelemeye başlayacak.</p>
-            </CardContent>
-          </Card>
+          <div className="py-4">
+            <EmptyState
+              imageSrc="/images/empty_proposals.png"
+              title={t('empty.jobProposals.title')}
+              description={t('empty.jobProposals.desc')}
+            />
+          </div>
         ) : (
           <div className="space-y-4">
             {proposals.map((p: any) => {
@@ -339,7 +343,7 @@ export default function JobDetailPage({
               const isAccepted = p.status === 'ACCEPTED'
               
               return (
-                <Card key={p.id} className={`border-gray-100 hover:shadow-md transition-shadow relative overflow-hidden ${isAccepted ? 'ring-2 ring-green-500 bg-green-50/10' : ''}`}>
+                <Card key={p.id} className={`border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-950 hover:shadow-md transition-shadow relative overflow-hidden ${isAccepted ? 'ring-2 ring-green-500 bg-green-50/10 dark:bg-green-900/10' : ''}`}>
                   {isAccepted && (
                     <div className="absolute top-0 right-0 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
                       Anlaşıldı
@@ -349,14 +353,14 @@ export default function JobDetailPage({
                     <div className="flex items-center justify-between">
                       <div>
                         <Link href={`/${locale}/profile/${pro?.id}`} className="hover:underline hover:text-blue-600 transition-colors">
-                          <h3 className="font-bold text-gray-900 text-base">{pro?.display_name}</h3>
+                          <h3 className="font-bold text-gray-900 dark:text-white text-base">{pro?.display_name}</h3>
                         </Link>
-                        <p className="text-xs text-gray-400 mt-0.5">
+                        <p className="text-xs text-muted-foreground dark:text-gray-500 mt-0.5">
                           📍 {pro?.city}
                           {pro?.avg_rating ? ` · ⭐ ${pro.avg_rating.toFixed(1)} (${pro.total_reviews} yorum)` : ' · ⭐ Puan yok'}
                         </p>
                       </div>
-                      <Badge className={`${proposalStatusColors[p.status]} border px-2.5 py-0.5 text-xs`}>
+                      <Badge className={`${proposalStatusColors[p.status]} border px-2.5 py-0.5 text-xs dark:bg-slate-800 dark:text-muted-foreground dark:border-slate-700`}>
                         {p.status === 'PENDING' ? 'Bekliyor' : p.status === 'ACCEPTED' ? 'Kabul Edildi' : p.status === 'REJECTED' ? 'Reddedildi' : 'Çekildi'}
                       </Badge>
                     </div>
@@ -364,12 +368,12 @@ export default function JobDetailPage({
                     {/* Fiyat ve Süre */}
                     <div className="flex gap-4 text-sm font-semibold">
                       {p.estimated_price && (
-                        <div className="bg-blue-50 text-blue-700 px-3 py-1 rounded-lg border border-blue-100">
+                        <div className="bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-3 py-1 rounded-lg border border-blue-100 dark:border-blue-900">
                           Fiyat Teklifi: €{p.estimated_price}
                         </div>
                       )}
                       {p.estimated_days && (
-                        <div className="bg-gray-100 text-gray-700 px-3 py-1 rounded-lg border border-gray-200">
+                        <div className="bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-muted-foreground px-3 py-1 rounded-lg border border-gray-200 dark:border-slate-700">
                           Süre: {p.estimated_days} Gün
                         </div>
                       )}
@@ -377,7 +381,7 @@ export default function JobDetailPage({
 
                     {/* Mesaj */}
                     {p.message && (
-                      <div className="bg-gray-50 border border-gray-100 p-3 rounded-lg text-sm text-gray-600 leading-relaxed">
+                      <div className="bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-800 p-3 rounded-lg text-sm text-gray-600 dark:text-muted-foreground leading-relaxed">
                         {p.message}
                       </div>
                     )}
@@ -385,7 +389,7 @@ export default function JobDetailPage({
                     {/* Teklif Ekleri */}
                     {p.attachments && p.attachments.length > 0 && (
                       <div className="space-y-1.5">
-                        <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Teklif Belgeleri / Ekler:</span>
+                        <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Teklif Belgeleri / Ekler:</span>
                         <div className="flex flex-wrap gap-2">
                           {p.attachments.map((url: string, idx: number) => {
                             const name = url.split('/').pop() || 'dosya'

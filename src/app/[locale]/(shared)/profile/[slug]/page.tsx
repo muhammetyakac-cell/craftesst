@@ -106,7 +106,7 @@ export default async function ProfessionalProfilePage({
       <div className="flex-1 flex flex-col items-center justify-center bg-gray-50 dark:bg-slate-900 min-h-screen space-y-4 px-6 text-center">
         <ShieldCheck className="h-16 w-16 text-red-400 mb-2" />
         <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Erişim Reddedildi</h2>
-        <p className="text-gray-500 dark:text-slate-400 font-medium max-w-md">
+        <p className="text-gray-500 dark:text-muted-foreground font-medium max-w-md">
           Platform kuralları gereği, sadece size <strong>teklif vermiş olan</strong> ustaların profillerini görüntüleyebilirsiniz.
         </p>
         <Link href={`/${locale}/jobs`}>

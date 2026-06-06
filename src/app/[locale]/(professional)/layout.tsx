@@ -56,7 +56,7 @@ export default async function ProfessionalLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950">
       <DashboardSidebar locale={locale} role="PROFESSIONAL" profileData={profileData} />
       <div className="flex-1 ml-0 sm:ml-20 lg:ml-72 pb-16 sm:pb-0">
         {children}

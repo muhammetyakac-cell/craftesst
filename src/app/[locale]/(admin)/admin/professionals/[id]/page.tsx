@@ -3,6 +3,7 @@
 import { use, useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -23,11 +24,8 @@ import {
   Image as ImageIcon
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { 
-  verifyProfessionalField, 
-  updateProfessionalActiveState, 
-  adjustProfessionalTokens 
-} from '@/app/actions/admin'
+import { verifyProfessionalField, updateProfessionalActiveState } from '@/app/actions/admin/approvals'
+import { adjustProfessionalTokens } from '@/app/actions/admin/tokens'
 import { updateDocumentStatus } from '@/app/actions/documents'
 
 export default function ProfessionalDetailsPage({
@@ -175,12 +173,12 @@ export default function ProfessionalDetailsPage({
     return (
       <div className="flex flex-col items-center justify-center min-h-[300px]">
         <div className="animate-spin h-8 w-8 border-4 border-cyan-500 border-t-transparent rounded-full mb-3" />
-        <p className="text-gray-400 text-sm">Usta detayları yükleniyor...</p>
+        <p className="text-muted-foreground text-sm">Usta detayları yükleniyor...</p>
       </div>
     )
   }
 
-  if (!pro) return <div className="text-gray-400">Usta bulunamadı.</div>
+  if (!pro) return <div className="text-muted-foreground">Usta bulunamadı.</div>
 
   const getTxTypeBadge = (type: string) => {
     switch (type) {
@@ -191,7 +189,7 @@ export default function ProfessionalDetailsPage({
       case 'GIFT':
         return <Badge className="bg-blue-500/10 text-blue-400 border-blue-500/20 font-bold">HEDİYE</Badge>
       case 'EXPIRE':
-        return <Badge className="bg-gray-500/10 text-gray-400 border-gray-500/20 font-bold">SÜRE AŞIMI</Badge>
+        return <Badge className="bg-gray-500/10 text-muted-foreground border-gray-500/20 font-bold">SÜRE AŞIMI</Badge>
       default:
         return <Badge>{type}</Badge>
     }
@@ -202,7 +200,7 @@ export default function ProfessionalDetailsPage({
       {/* Back Button and Title */}
       <div className="flex flex-col gap-4">
         <div>
-          <Link href={`/${locale}/admin/professionals`} className="inline-flex items-center text-xs font-bold text-gray-400 hover:text-white transition-colors bg-transparent border-0 cursor-pointer mb-2">
+          <Link href={`/${locale}/admin/professionals`} className="inline-flex items-center text-xs font-bold text-muted-foreground hover:text-white transition-colors bg-transparent border-0 cursor-pointer mb-2">
             <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Usta Listesine Dön
           </Link>
           <div className="flex flex-wrap items-center gap-3">
@@ -217,7 +215,7 @@ export default function ProfessionalDetailsPage({
               </Badge>
             )}
           </div>
-          <p className="text-gray-400 text-xs mt-1.5">Usta ID: {pro.id}</p>
+          <p className="text-muted-foreground text-xs mt-1.5">Usta ID: {pro.id}</p>
         </div>
       </div>
 
@@ -255,7 +253,7 @@ export default function ProfessionalDetailsPage({
                   <div className="flex gap-1.5 mt-1 flex-wrap">
                     {pro.languages && pro.languages.length > 0 ? (
                       pro.languages.map((lang: string, idx: number) => (
-                        <Badge key={idx} variant="secondary" className="bg-gray-800 text-gray-300 font-bold text-[10px]">{lang}</Badge>
+                        <Badge key={idx} variant="secondary" className="bg-gray-800 text-muted-foreground font-bold text-[10px]">{lang}</Badge>
                       ))
                     ) : (
                       <span className="text-gray-600 text-xs">Belirtilmemiş</span>
@@ -274,7 +272,7 @@ export default function ProfessionalDetailsPage({
               {pro.bio && (
                 <div className="space-y-2 pt-4 border-t border-white/5 text-sm">
                   <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Hakkında / Biyografi</span>
-                  <p className="text-gray-300 whitespace-pre-wrap leading-relaxed bg-gray-950 p-4 rounded-xl ring-1 ring-white/5">{pro.bio}</p>
+                  <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed bg-gray-950 p-4 rounded-xl ring-1 ring-white/5">{pro.bio}</p>
                 </div>
               )}
             </CardContent>
@@ -299,7 +297,7 @@ export default function ProfessionalDetailsPage({
                       rel="noreferrer" 
                       className="aspect-square rounded-xl overflow-hidden border border-white/5 block hover:scale-[1.03] transition-all duration-200 bg-gray-950 relative group shadow-lg"
                     >
-                      <img src={url} alt="referans resmi" className="object-cover w-full h-full" />
+                      <Image src={url} alt="referans resmi" fill className="object-cover" sizes="(max-width: 768px) 50vw, 25vw" />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                         <span className="text-[10px] text-white font-bold bg-gray-950/80 px-2 py-1 rounded-md">Büyüt</span>
                       </div>
@@ -412,7 +410,7 @@ export default function ProfessionalDetailsPage({
               {/* Uploaded Documents List */}
               {documents.length > 0 && (
                 <div className="pt-4 border-t border-white/5 space-y-3">
-                  <Label className="text-xs text-gray-400 font-bold uppercase tracking-wider block">Yüklenen Resmi Belgeler</Label>
+                  <Label className="text-xs text-muted-foreground font-bold uppercase tracking-wider block">Yüklenen Resmi Belgeler</Label>
                   <div className="space-y-2">
                     {documents.map(doc => (
                       <div key={doc.id} className="p-3 bg-gray-950 rounded-xl border border-white/10 space-y-3">
@@ -426,7 +424,7 @@ export default function ProfessionalDetailsPage({
                           <Button 
                             variant="secondary" 
                             size="sm" 
-                            className="text-xs h-8 bg-gray-800 text-gray-300 hover:bg-gray-700"
+                            className="text-xs h-8 bg-gray-800 text-muted-foreground hover:bg-gray-700"
                             onClick={async () => {
                               // We need to fetch signed URL if private, but we set policy so admin can read.
                               // Admin is authenticated, so we can use createSignedUrl or download directly.
@@ -469,7 +467,7 @@ export default function ProfessionalDetailsPage({
 
               {/* Overall Account Activation */}
               <div className="pt-4 border-t border-white/5 space-y-3">
-                <Label className="text-xs text-gray-400 font-bold uppercase tracking-wider block">Hesap Durumu</Label>
+                <Label className="text-xs text-muted-foreground font-bold uppercase tracking-wider block">Hesap Durumu</Label>
                 {pro.is_active ? (
                   <Button
                     onClick={handleToggleActive}
@@ -510,7 +508,7 @@ export default function ProfessionalDetailsPage({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="proTokenAmount" className="text-xs text-gray-400 font-bold uppercase tracking-wider">Değişim Miktarı</Label>
+                  <Label htmlFor="proTokenAmount" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Değişim Miktarı</Label>
                   <Input
                     id="proTokenAmount"
                     type="number"
@@ -523,7 +521,7 @@ export default function ProfessionalDetailsPage({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="proTokenReason" className="text-xs text-gray-400 font-bold uppercase tracking-wider">İşlem Gerekçesi</Label>
+                  <Label htmlFor="proTokenReason" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">İşlem Gerekçesi</Label>
                   <Input
                     id="proTokenReason"
                     type="text"
@@ -564,7 +562,7 @@ export default function ProfessionalDetailsPage({
                 {/* Desktop Table View */}
                 <table className="hidden lg:table w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="bg-gray-950 text-gray-400 text-xs font-bold uppercase tracking-wider border-b border-white/5">
+                    <tr className="bg-gray-950 text-muted-foreground text-xs font-bold uppercase tracking-wider border-b border-white/5">
                       <th className="py-4 px-5">Tarih</th>
                       <th className="py-4 px-5">İşlem Türü</th>
                       <th className="py-4 px-5 text-right">Miktar</th>
@@ -576,16 +574,16 @@ export default function ProfessionalDetailsPage({
                   <tbody className="divide-y divide-white/5">
                     {transactions.map((tx) => (
                       <tr key={tx.id} className="hover:bg-white/[0.01] transition-colors">
-                        <td className="py-4 px-5 font-semibold text-gray-300">
+                        <td className="py-4 px-5 font-semibold text-muted-foreground">
                           {new Date(tx.created_at).toLocaleString('tr-TR')}
                         </td>
                         <td className="py-4 px-5">{getTxTypeBadge(tx.type)}</td>
                         <td className={`py-4 px-5 text-right font-black ${tx.amount >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                           {tx.amount >= 0 ? `+${tx.amount}` : tx.amount}
                         </td>
-                        <td className="py-4 px-5 text-right font-bold text-gray-400">{tx.balance_before}</td>
-                        <td className="py-4 px-5 text-right font-bold text-gray-300">{tx.balance_after}</td>
-                        <td className="py-4 px-5 text-xs text-gray-400 font-medium">
+                        <td className="py-4 px-5 text-right font-bold text-muted-foreground">{tx.balance_before}</td>
+                        <td className="py-4 px-5 text-right font-bold text-muted-foreground">{tx.balance_after}</td>
+                        <td className="py-4 px-5 text-xs text-muted-foreground font-medium">
                           {tx.package_name || '-'}
                         </td>
                       </tr>
@@ -598,14 +596,14 @@ export default function ProfessionalDetailsPage({
                   {transactions.map((tx) => (
                     <div key={tx.id} className="p-4 space-y-2">
                       <div className="flex justify-between items-center text-xs">
-                        <span className="font-semibold text-gray-300">{new Date(tx.created_at).toLocaleString('tr-TR')}</span>
+                        <span className="font-semibold text-muted-foreground">{new Date(tx.created_at).toLocaleString('tr-TR')}</span>
                         <span>{getTxTypeBadge(tx.type)}</span>
                       </div>
-                      <div className="grid grid-cols-2 gap-2 text-xs text-gray-400">
+                      <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                         <div>Miktar: <span className={`font-black ${tx.amount >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{tx.amount >= 0 ? `+${tx.amount}` : tx.amount}</span></div>
-                        <div className="text-right">Açıklama: <span className="text-gray-300">{tx.package_name || '-'}</span></div>
-                        <div>Önceki: <span className="text-gray-300 font-medium">{tx.balance_before}</span></div>
-                        <div className="text-right">Sonraki: <span className="text-gray-300 font-medium">{tx.balance_after}</span></div>
+                        <div className="text-right">Açıklama: <span className="text-muted-foreground">{tx.package_name || '-'}</span></div>
+                        <div>Önceki: <span className="text-muted-foreground font-medium">{tx.balance_before}</span></div>
+                        <div className="text-right">Sonraki: <span className="text-muted-foreground font-medium">{tx.balance_after}</span></div>
                       </div>
                     </div>
                   ))}

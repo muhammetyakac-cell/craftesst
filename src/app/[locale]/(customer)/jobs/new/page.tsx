@@ -11,13 +11,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Wrench, ArrowLeft, ArrowRight, Send, Upload, Trash2, MapPin, Clock, ShieldCheck, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { compressImage } from '@/lib/image-compress'
-import { getTranslator } from '@/lib/i18n'
+import { useTranslation } from '@/components/providers/I18nProvider'
+import Image from 'next/image'
+import { uploadSecureImage } from '@/app/actions/upload'
 
 function NewJobForm({ locale }: { locale: string }) {
   const router = useRouter()
   const supabase = createClient()
   const searchParams = useSearchParams()
-  const t = getTranslator(locale)
+  const { t } = useTranslation()
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -42,6 +44,34 @@ function NewJobForm({ locale }: { locale: string }) {
   const queryParam = searchParams.get('query')
   const cityParam = searchParams.get('city')
   const postalParam = searchParams.get('postal')
+
+  // Validation state
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
+
+  // Local Storage Load
+  useEffect(() => {
+    if (queryParam || catParam) return // Skip loading if parametrized search
+    const saved = localStorage.getItem('draft_job')
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved)
+        if (parsed.title) setTitle(parsed.title)
+        if (parsed.description) setDescription(parsed.description)
+        if (parsed.categoryId) setCategoryId(parsed.categoryId)
+        if (parsed.city) setCity(parsed.city)
+        if (parsed.postalCode) setPostalCode(parsed.postalCode)
+        if (parsed.urgency) setUrgency(parsed.urgency)
+        if (parsed.budget) setBudget(parsed.budget)
+        if (parsed.step) setStep(parsed.step)
+      } catch (e) {}
+    }
+  }, [queryParam, catParam])
+
+  // Local Storage Save
+  useEffect(() => {
+    const draft = { title, description, categoryId, city, postalCode, urgency, budget, step }
+    localStorage.setItem('draft_job', JSON.stringify(draft))
+  }, [title, description, categoryId, city, postalCode, urgency, budget, step])
 
   // Pre-fill fields on mount or parameter changes
   useEffect(() => {
@@ -113,23 +143,17 @@ function NewJobForm({ locale }: { locale: string }) {
       for (let i = 0; i < files.length; i++) {
         const file = files[i]
         const compressedFile = await compressImage(file)
-        const fileExt = compressedFile instanceof File ? compressedFile.name.split('.').pop() : 'jpg'
-        const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`
-        const filePath = `${user.id}/${fileName}`
+        const formData = new FormData()
+        formData.append('file', compressedFile as Blob)
+        formData.append('bucket', 'job-photos')
+        
+        const { url, error: uploadError } = await uploadSecureImage(formData)
 
-        const { error: uploadError } = await supabase.storage
-          .from('job-photos')
-          .upload(filePath, compressedFile)
-
-        if (uploadError) {
-          throw uploadError
+        if (uploadError || !url) {
+          throw new Error(uploadError || 'Upload failed')
         }
 
-        const { data: { publicUrl } } = supabase.storage
-          .from('job-photos')
-          .getPublicUrl(filePath)
-
-        urls.push(publicUrl)
+        urls.push(url)
       }
 
       setUploadedPhotos(prev => [...prev, ...urls])
@@ -169,8 +193,8 @@ function NewJobForm({ locale }: { locale: string }) {
         description,
         city,
         postal_code: postalCode,
-        urgency,
-        budget,
+        urgency: urgency as "NORMAL" | "URGENT" | "EMERGENCY",
+        budget: budget as "UNKNOWN" | "UNDER_100" | "EUR_100_300" | "EUR_300_500" | "EUR_500_1000" | "OVER_1000",
         photos: uploadedPhotos,
       })
 
@@ -180,6 +204,7 @@ function NewJobForm({ locale }: { locale: string }) {
       return
     }
 
+    localStorage.removeItem('draft_job') // Clear draft on success
     router.push(`/${locale}/jobs`)
     router.refresh()
   }
@@ -209,14 +234,14 @@ function NewJobForm({ locale }: { locale: string }) {
   const activeCategory = categories.find(c => c.id === categoryId)
 
   return (
-    <div className="flex-1 bg-gradient-to-b from-blue-50/50 to-white min-h-screen">
+    <div className="flex-1 bg-background min-h-screen">
       {/* Navbar */}
-      <header className="px-6 py-4 flex items-center justify-between border-b border-gray-100 bg-white/80 backdrop-blur-md sticky top-0 z-50">
+      <header className="px-6 py-4 flex items-center justify-between border-b border-border bg-background/80 backdrop-blur-md sticky top-0 z-50">
         <Link href={`/${locale}`} className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center">
             <Wrench className="h-4 w-4 text-white" />
           </div>
-          <span className="text-xl font-bold text-gray-900">craftmatch<span className="text-blue-600">.be</span></span>
+          <span className="text-xl font-bold text-foreground">craftmatch<span className="text-blue-600">.be</span></span>
         </Link>
       </header>
 
@@ -233,12 +258,12 @@ function NewJobForm({ locale }: { locale: string }) {
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
                   step > s.number ? 'bg-green-500 text-white' :
                   step === s.number ? 'bg-blue-600 text-white ring-4 ring-blue-100' :
-                  'bg-gray-100 text-gray-400'
+                  'bg-gray-100 text-muted-foreground'
                 }`}>
                   {step > s.number ? <CheckCircle2 className="h-5 w-5" /> : s.number}
                 </div>
-                <span className={`text-xs mt-2 font-medium ${step === s.number ? 'text-blue-600 font-semibold' : 'text-gray-400'}`}>
-                  {s.label}
+                <span className={`text-xs mt-2 font-medium ${step === s.number ? 'text-blue-600 font-semibold' : 'text-muted-foreground'}`}>
+                  {step === s.number ? `Adım ${s.number}/4: ${s.label}` : s.label}
                 </span>
               </div>
               {idx < steps.length - 1 && (
@@ -248,16 +273,16 @@ function NewJobForm({ locale }: { locale: string }) {
           ))}
         </div>
 
-        <Card className="shadow-2xl border-0 overflow-hidden bg-white/80 backdrop-blur-md">
-          <CardHeader className="pb-2 border-b border-gray-50">
-            <CardTitle className="text-xl font-bold flex items-center gap-2">
+        <Card className="shadow-2xl border-border overflow-hidden bg-card backdrop-blur-md">
+          <CardHeader className="pb-2 border-b border-border">
+            <CardTitle className="text-xl font-bold flex items-center gap-2 text-foreground">
               <span className="h-6 w-1 bg-blue-600 rounded-full" />
               {step === 1 && t('wizard.title1')}
               {step === 2 && t('wizard.title2')}
               {step === 3 && t('wizard.title3')}
               {step === 4 && t('wizard.title4')}
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-gray-500 dark:text-gray-500 font-medium">
               {step === 1 && t('wizard.desc1')}
               {step === 2 && t('wizard.desc2')}
               {step === 3 && t('wizard.desc3')}
@@ -286,16 +311,13 @@ function NewJobForm({ locale }: { locale: string }) {
                       }}
                       className={`p-4 rounded-2xl border-2 text-left text-sm font-semibold transition-all hover:scale-[1.01] flex flex-col justify-between h-28 ${
                         categoryId === cat.id
-                          ? 'border-blue-500 bg-blue-50/65 text-blue-700 shadow-md'
-                          : 'border-gray-100 hover:border-gray-200 bg-gray-50/30 text-gray-600 hover:bg-white'
+                          ? 'border-primary bg-primary/10 text-primary shadow-md'
+                          : 'border-border hover:border-primary/50 bg-muted/30 text-muted-foreground hover:bg-muted/50'
                       }`}
                     >
-                      <span className="p-2 rounded-xl bg-white shadow-xs w-fit text-blue-600">🛠️</span>
+                      <span className="p-2 rounded-xl bg-background shadow-xs w-fit text-primary">🛠️</span>
                       <span>
-                        {locale === 'tr' ? (cat.name_tr || cat.name_en) :
-                         locale === 'fr' ? (cat.name_fr || cat.name_en) :
-                         locale === 'nl' ? (cat.name_nl || cat.name_en) :
-                         cat.name_en}
+                        {(cat as any)[`name_${locale}`] || cat.name_en}
                       </span>
                     </button>
                   ))}
@@ -307,38 +329,42 @@ function NewJobForm({ locale }: { locale: string }) {
             {step === 2 && (
               <div className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="title" className="text-sm font-bold text-gray-700">{t('wizard.jobTitleLabel')}</Label>
+                  <Label htmlFor="title" className="text-sm font-bold text-foreground">{t('wizard.jobTitleLabel')}</Label>
                   <Input 
                     id="title" 
                     placeholder={t('wizard.jobTitlePlaceholder')} 
                     value={title} 
                     onChange={e => setTitle(e.target.value)} 
+                    onBlur={() => setTouched(prev => ({ ...prev, title: true }))}
                     required 
-                    className="h-12 rounded-xl border-gray-200 focus:border-blue-500 focus:ring-blue-500" 
+                    className={`h-12 rounded-xl border-gray-200 focus:border-blue-500 focus:ring-blue-500 ${touched.title && !title.trim() ? 'border-red-500 ring-red-500/20 focus:border-red-500' : ''}`} 
                   />
+                  {touched.title && !title.trim() && <p className="text-xs text-red-500 mt-1">Bu alan zorunludur.</p>}
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="desc" className="text-sm font-bold text-gray-700">{t('wizard.jobDescLabel')}</Label>
+                  <Label htmlFor="desc" className="text-sm font-bold text-foreground">{t('wizard.jobDescLabel')}</Label>
                   <Textarea 
                     id="desc" 
                     placeholder={t('wizard.jobDescPlaceholder')} 
                     value={description} 
                     onChange={e => setDescription(e.target.value)} 
+                    onBlur={() => setTouched(prev => ({ ...prev, desc: true }))}
                     required 
                     rows={5} 
-                    className="rounded-xl border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                    className={`rounded-xl border-gray-200 focus:border-blue-500 focus:ring-blue-500 ${touched.desc && !description.trim() ? 'border-red-500 ring-red-500/20 focus:border-red-500' : ''}`}
                   />
+                  {touched.desc && !description.trim() && <p className="text-xs text-red-500 mt-1">Bu alan zorunludur.</p>}
                 </div>
 
                 {/* Fotoğraf Yükleme Alanı */}
                 <div className="space-y-3 pt-2">
-                  <Label className="text-sm font-bold text-gray-700 flex items-center gap-1">{t('wizard.photosLabel')}</Label>
+                  <Label className="text-sm font-bold text-foreground flex items-center gap-1">{t('wizard.photosLabel')}</Label>
                   <div className="grid grid-cols-4 gap-3">
                     {/* Thumbnail'lar */}
                     {uploadedPhotos.map((url, idx) => (
                       <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-gray-200 group bg-gray-50">
-                        <img src={url} alt="iş resmi" className="object-cover w-full h-full" />
+                        <Image src={url} alt="iş resmi" fill className="object-cover" sizes="(max-width: 768px) 50vw, 25vw" />
                         <button
                           type="button"
                           onClick={() => handleDeletePhoto(url)}
@@ -364,14 +390,14 @@ function NewJobForm({ locale }: { locale: string }) {
                           <div className="animate-spin h-5 w-5 border-2 border-blue-500 border-t-transparent rounded-full" />
                         ) : (
                           <>
-                            <Upload className="h-5 w-5 text-gray-400 mb-1" />
-                            <span className="text-[10px] text-gray-400 font-semibold text-center px-2">{t('wizard.uploadPhoto')}</span>
+                            <Upload className="h-5 w-5 text-muted-foreground mb-1" />
+                            <span className="text-[10px] text-muted-foreground font-semibold text-center px-2">{t('wizard.uploadPhoto')}</span>
                           </>
                         )}
                       </label>
                     )}
                   </div>
-                  <p className="text-[11px] text-gray-400">{t('wizard.maxPhotosLimit')}</p>
+                  <p className="text-[11px] text-muted-foreground">{t('wizard.maxPhotosLimit')}</p>
                 </div>
 
                 <div className="flex gap-3 pt-4 border-t border-gray-50">
@@ -394,17 +420,19 @@ function NewJobForm({ locale }: { locale: string }) {
               <div className="space-y-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="city" className="text-sm font-bold text-gray-700">{t('wizard.cityLabel')}</Label>
-                    <Input id="city" placeholder={t('wizard.cityPlaceholder')} value={city} onChange={e => setCity(e.target.value)} required className="h-12 rounded-xl" />
+                    <Label htmlFor="city" className="text-sm font-bold text-foreground">{t('wizard.cityLabel')}</Label>
+                    <Input id="city" placeholder={t('wizard.cityPlaceholder')} value={city} onChange={e => setCity(e.target.value)} onBlur={() => setTouched(prev => ({ ...prev, city: true }))} required className={`h-12 rounded-xl border-gray-200 ${touched.city && !city.trim() ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}`} />
+                    {touched.city && !city.trim() && <p className="text-xs text-red-500 mt-1">Bu alan zorunludur.</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="postal" className="text-sm font-bold text-gray-700">{t('wizard.postalLabel')}</Label>
-                    <Input id="postal" placeholder={t('wizard.postalPlaceholder')} value={postalCode} onChange={e => setPostalCode(e.target.value)} required className="h-12 rounded-xl" />
+                    <Label htmlFor="postal" className="text-sm font-bold text-foreground">{t('wizard.postalLabel')}</Label>
+                    <Input id="postal" placeholder={t('wizard.postalPlaceholder')} value={postalCode} onChange={e => setPostalCode(e.target.value)} onBlur={() => setTouched(prev => ({ ...prev, postal: true }))} required className={`h-12 rounded-xl border-gray-200 ${touched.postal && !postalCode.trim() ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}`} />
+                    {touched.postal && !postalCode.trim() && <p className="text-xs text-red-500 mt-1">Bu alan zorunludur.</p>}
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <Label className="text-sm font-bold text-gray-700">{t('wizard.urgencyLabel')}</Label>
+                  <Label className="text-sm font-bold text-foreground">{t('wizard.urgencyLabel')}</Label>
                   <div className="flex flex-col sm:flex-row gap-2">
                     {urgencyOptions.map(opt => (
                       <button
@@ -413,8 +441,8 @@ function NewJobForm({ locale }: { locale: string }) {
                         onClick={() => setUrgency(opt.value)}
                         className={`flex-1 py-3 px-4 rounded-xl border-2 text-left text-sm font-medium transition-all ${
                           urgency === opt.value
-                            ? 'border-blue-500 bg-blue-50/50 text-blue-700 font-semibold'
-                            : 'border-gray-100 text-gray-500 hover:border-gray-200 bg-gray-50/30'
+                            ? 'border-primary bg-primary/10 text-primary font-semibold'
+                            : 'border-border text-muted-foreground hover:border-primary/50 bg-muted/30'
                         }`}
                       >
                         {opt.label}
@@ -441,9 +469,35 @@ function NewJobForm({ locale }: { locale: string }) {
             {/* STEP 4: Bütçe ve Onay */}
             {step === 4 && (
               <div className="space-y-6">
+                
+                {/* Form Özeti */}
+                <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 mb-6 space-y-3 text-sm">
+                  <div className="flex justify-between items-center border-b border-blue-100/50 pb-2">
+                    <span className="text-gray-500">Kategori:</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-foreground">{activeCategory ? (activeCategory as any)[`name_${locale}`] || activeCategory.name_en : '-'}</span>
+                      <button onClick={() => setStep(1)} className="text-blue-600 text-xs hover:underline bg-white px-2 py-0.5 rounded-md border border-blue-100 shadow-sm">Düzenle</button>
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-center border-b border-blue-100/50 pb-2">
+                    <span className="text-gray-500">İş Detayı:</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-foreground truncate max-w-[150px]" title={title}>{title}</span>
+                      <button onClick={() => setStep(2)} className="text-blue-600 text-xs hover:underline bg-white px-2 py-0.5 rounded-md border border-blue-100 shadow-sm">Düzenle</button>
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-center pb-1">
+                    <span className="text-gray-500">Konum & Aciliyet:</span>
+                    <div className="flex items-center gap-2 text-right">
+                      <span className="font-semibold text-foreground leading-tight block max-w-[150px]">{city} {postalCode}<br/><span className="text-xs text-gray-500 font-normal">{urgencyOptions.find(u => u.value === urgency)?.label}</span></span>
+                      <button onClick={() => setStep(3)} className="text-blue-600 text-xs hover:underline bg-white px-2 py-0.5 rounded-md border border-blue-100 shadow-sm ml-1 shrink-0">Düzenle</button>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Bütçe Seçimi */}
                 <div className="space-y-3">
-                  <Label className="text-sm font-bold text-gray-700">{t('wizard.budgetLabel')}</Label>
+                  <Label className="text-sm font-bold text-foreground">{t('wizard.budgetLabel')}</Label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {budgetOptions.map(opt => (
                       <button
@@ -452,8 +506,8 @@ function NewJobForm({ locale }: { locale: string }) {
                         onClick={() => setBudget(opt.value)}
                         className={`py-2.5 px-3 rounded-xl border-2 text-center text-xs font-semibold transition-all ${
                           budget === opt.value
-                            ? 'border-blue-500 bg-blue-50/50 text-blue-700'
-                            : 'border-gray-100 text-gray-500 hover:border-gray-200 bg-gray-50/30'
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-border text-muted-foreground hover:border-primary/50 bg-muted/30'
                         }`}
                       >
                         {opt.label}
@@ -463,50 +517,47 @@ function NewJobForm({ locale }: { locale: string }) {
                 </div>
 
                 {/* Özet Kartı */}
-                <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 space-y-4">
-                  <h4 className="font-bold text-gray-800 text-sm border-b pb-2 flex items-center gap-1.5 text-blue-600">
+                <div className="bg-muted/30 rounded-2xl p-5 border border-border space-y-4">
+                  <h4 className="font-bold text-foreground text-sm border-b pb-2 flex items-center gap-1.5 text-blue-600">
                     <ShieldCheck className="h-4 w-4" /> {t('wizard.summaryTitle')}
                   </h4>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                     <div>
-                      <span className="text-gray-400">{t('wizard.summaryCategory')}</span>
-                      <p className="font-bold text-gray-800 mt-0.5">
+                      <span className="text-muted-foreground">{t('wizard.summaryCategory')}</span>
+                      <p className="font-bold text-foreground mt-0.5">
                         {activeCategory ? 
-                          (locale === 'tr' ? (activeCategory.name_tr || activeCategory.name_en) :
-                           locale === 'fr' ? (activeCategory.name_fr || activeCategory.name_en) :
-                           locale === 'nl' ? (activeCategory.name_nl || activeCategory.name_en) :
-                           activeCategory.name_en) 
+                          ((activeCategory as any)[`name_${locale}`] || activeCategory.name_en)
                           : t('wizard.summaryCategoryUnselected')}
                       </p>
                     </div>
                     <div>
-                      <span className="text-gray-400">{t('wizard.summaryLocation')}</span>
-                      <p className="font-bold text-gray-800 mt-0.5">{city} ({postalCode})</p>
+                      <span className="text-muted-foreground">{t('wizard.summaryLocation')}</span>
+                      <p className="font-bold text-foreground mt-0.5">{city} ({postalCode})</p>
                     </div>
                     <div>
-                      <span className="text-gray-400">{t('wizard.summaryUrgency')}</span>
-                      <p className="font-bold text-gray-800 mt-0.5">
+                      <span className="text-muted-foreground">{t('wizard.summaryUrgency')}</span>
+                      <p className="font-bold text-foreground mt-0.5">
                         {urgencyOptions.find(u => u.value === urgency)?.label || ''}
                       </p>
                     </div>
                     <div>
-                      <span className="text-gray-400">{t('wizard.summaryBudget')}</span>
-                      <p className="font-bold text-gray-800 mt-0.5">
+                      <span className="text-muted-foreground">{t('wizard.summaryBudget')}</span>
+                      <p className="font-bold text-foreground mt-0.5">
                         {budgetOptions.find(b => b.value === budget)?.label || t('wizard.summaryBudgetUnselected')}
                       </p>
                     </div>
                   </div>
                   <div>
-                    <span className="text-xs text-gray-400">{t('wizard.summaryJobTitle')}</span>
-                    <p className="font-bold text-xs text-gray-800 mt-0.5">{title}</p>
+                    <span className="text-xs text-muted-foreground">{t('wizard.summaryJobTitle')}</span>
+                    <p className="font-bold text-xs text-foreground mt-0.5">{title}</p>
                   </div>
                   {uploadedPhotos.length > 0 && (
                     <div>
-                      <span className="text-xs text-gray-400">{t('wizard.summaryPhotos')}</span>
+                      <span className="text-xs text-muted-foreground">{t('wizard.summaryPhotos')}</span>
                       <div className="flex gap-1.5 mt-1.5 flex-wrap">
                         {uploadedPhotos.map((url, idx) => (
-                          <div key={idx} className="h-10 w-10 rounded-lg overflow-hidden border border-gray-200">
-                            <img src={url} alt="resim" className="object-cover w-full h-full" />
+                          <div key={idx} className="h-10 w-10 relative rounded-lg overflow-hidden border border-gray-200">
+                            <Image src={url} alt="resim" fill className="object-cover" sizes="40px" />
                           </div>
                         ))}
                       </div>
@@ -550,7 +601,7 @@ export default function NewJobPage({
   return (
     <Suspense fallback={
       <div className="flex-1 flex items-center justify-center bg-gray-50 min-h-screen">
-        <div className="animate-pulse text-gray-400">Yükleniyor...</div>
+        <div className="animate-pulse text-muted-foreground">Yükleniyor...</div>
       </div>
     }>
       <NewJobForm locale={locale} />

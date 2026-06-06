@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { fadeIn, slideInLeft } from '@/lib/animation'
 import Link from 'next/link'
 import { Wrench } from 'lucide-react'
+import { useTranslation } from '@/components/providers/I18nProvider'
 
 interface AuthSplitLayoutProps {
   children: React.ReactNode
@@ -16,6 +17,7 @@ interface AuthSplitLayoutProps {
 }
 
 export function AuthSplitLayout({ children, locale, imageSrc, quote, quoteAuthor, reverse = false }: AuthSplitLayoutProps) {
+  const { t } = useTranslation()
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-background overflow-hidden">
       {/* Content Side */}
@@ -39,7 +41,7 @@ export function AuthSplitLayout({ children, locale, imageSrc, quote, quoteAuthor
         </div>
         
         <footer className="mt-12 text-sm text-muted-foreground text-center md:text-left">
-          &copy; {new Date().getFullYear()} craftmatch.be. Tüm hakları saklıdır.
+          &copy; {new Date().getFullYear()} craftmatch.be. {t('auth.allRightsReserved')}
         </footer>
       </motion.div>
 

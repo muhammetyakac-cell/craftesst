@@ -12,13 +12,16 @@ import { Badge } from "@/components/ui/badge"
 import { Wrench, ArrowLeft, Upload, Trash2, CheckCircle2, User, Building2, Image as ImageIcon, Save } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { compressImage } from '@/lib/image-compress'
+import { uploadSecureImage } from '@/app/actions/upload'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
+import { useTranslation } from '@/components/providers/I18nProvider'
 
 export default function SettingsPage({
   params,
 }: {
   params: Promise<{ locale: string }>
 }) {
+  const { t } = useTranslation()
   const { locale } = use(params)
   const router = useRouter()
   const supabase = createClient()
@@ -106,54 +109,7 @@ export default function SettingsPage({
     loadData()
   }, [supabase, locale, router])
 
-  // File upload for portfolio images
-  const handlePortfolioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files
-    if (!files || files.length === 0) return
 
-    setUploading(true)
-    setError(null)
-    setSuccess(null)
-
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return
-
-    try {
-      const urls: string[] = []
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i]
-        const compressedFile = await compressImage(file)
-        const fileExt = compressedFile instanceof File ? compressedFile.name.split('.').pop() : 'jpg'
-        const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`
-        const filePath = `${user.id}/${fileName}`
-
-        const { error: uploadError } = await supabase.storage
-          .from('portfolio-images')
-          .upload(filePath, compressedFile)
-
-        if (uploadError) throw uploadError
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('portfolio-images')
-          .getPublicUrl(filePath)
-
-        urls.push(publicUrl)
-      }
-
-      setPortfolioImages(prev => [...prev, ...urls])
-      setSuccess("Görseller başarıyla eklendi. Kaydetmeyi unutmayın!")
-    } catch (err: any) {
-      setError("Fotoğraf yüklenirken hata: " + err.message)
-    } finally {
-      setUploading(false)
-    }
-  }
-
-  // Delete portfolio image
-  const handleDeletePortfolioImage = (urlToDelete: string) => {
-    setPortfolioImages(prev => prev.filter(url => url !== urlToDelete))
-    setSuccess("Görsel kaldırıldı. Değişikliklerin geçerli olması için kaydedin.")
-  }
 
   const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: string) => {
     const file = e.target.files?.[0]
@@ -167,19 +123,13 @@ export default function SettingsPage({
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error("Not authenticated")
 
-      const fileExt = file.name.split('.').pop()
-      const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`
-      const filePath = `${user.id}/${fileName}`
+      const formData = new FormData()
+      formData.append('file', file) // For documents we don't client-compress to preserve quality and PDF format
+      formData.append('bucket', 'professional-verifications')
 
-      const { error: uploadError } = await supabase.storage
-        .from('professional-verifications')
-        .upload(filePath, file)
+      const { path, error: uploadError } = await uploadSecureImage(formData)
 
-      if (uploadError) throw uploadError
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('professional-verifications')
-        .getPublicUrl(filePath) // Note: Bucket is private, so publicUrl might not work directly, but we store path
+      if (uploadError || !path) throw new Error(uploadError || "Upload failed")
 
       // Upload via server action or direct API
       // Wait, we need to call our server action or do it via direct RPC
@@ -189,7 +139,7 @@ export default function SettingsPage({
         await supabase.from('professional_documents').insert({
           professional_id: pro.id,
           document_type: type,
-          file_url: filePath,
+          file_url: path,
           status: 'PENDING'
         })
       }
@@ -311,7 +261,7 @@ export default function SettingsPage({
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="email" className="text-gray-500">E-posta (Değiştirilemez)</Label>
-                    <Input id="email" value={email} disabled className="h-11 bg-gray-50 text-gray-400 border-gray-200 cursor-not-allowed" />
+                    <Input id="email" value={email} disabled className="h-11 bg-gray-50 text-muted-foreground border-gray-200 cursor-not-allowed" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="fullName">Ad Soyad *</Label>
@@ -366,12 +316,12 @@ export default function SettingsPage({
                   {/* PORTFOLYO DÜZENLEME ALANI (Yeni) */}
                   <div className="space-y-4 pt-4">
                     <h3 className="font-bold text-gray-800 text-sm flex items-center gap-2 border-b pb-2">
-                      <ImageIcon className="h-4 w-4 text-blue-600" /> Referans Fotoğrafları / Portfolyo Galeri
+                      <ImageIcon className="h-4 w-4 text-blue-600" /> {t('settings.portfolioGallery')}
                     </h3>
                     <div className="bg-blue-50 border border-blue-100 rounded-xl p-6 text-center">
                       <ImageIcon className="h-8 w-8 text-blue-500 mx-auto mb-3" />
-                      <h4 className="font-bold text-blue-900 mb-1">Portfolyo Yönetimi Taşındı</h4>
-                      <p className="text-sm text-blue-700 mb-4">Artık çalışmalarınızı daha detaylı (açıklamalı) bir şekilde yükleyebilir ve yönetebilirsiniz.</p>
+                      <h4 className="font-bold text-blue-900 mb-1">{t('settings.portfolioMovedTitle')}</h4>
+                      <p className="text-sm text-blue-700 mb-4">{t('settings.portfolioMovedDesc')}</p>
                       <Link href={`/${locale}/settings/portfolio`}>
                         <Button type="button" className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm">
                           Portfolyo Galerisine Git
@@ -383,10 +333,10 @@ export default function SettingsPage({
                   {/* BELGE DOĞRULAMA ALANI (Yeni) */}
                   <div className="space-y-4 pt-4">
                     <h3 className="font-bold text-gray-800 text-sm flex items-center gap-2 border-b pb-2">
-                      <CheckCircle2 className="h-4 w-4 text-blue-600" /> Belge Doğrulama Merkezi (Verification Vault)
+                      <CheckCircle2 className="h-4 w-4 text-blue-600" /> {t('settings.verificationVault')}
                     </h3>
                     <p className="text-sm text-gray-500">
-                      Güvenilir usta rozeti almak için ticari belgelerinizi veya kimliğinizi yükleyin. Yüklediğiniz belgeler tamamen gizli tutulur ve yalnızca yöneticiler tarafından görülebilir.
+                      {t('settings.verificationDesc')}
                     </p>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -396,10 +346,10 @@ export default function SettingsPage({
                           <Card key={type} className="border border-gray-200 shadow-sm bg-white">
                             <CardHeader className="p-4 pb-2">
                               <CardTitle className="text-sm font-bold flex items-center justify-between">
-                                {type === 'ID' ? 'Kimlik / Pasaport' : type === 'INSURANCE' ? 'Sigorta Poliçesi' : `${type} Belgesi`}
+                                {type === 'ID' ? t('settings.docIdentity') : type === 'INSURANCE' ? t('settings.docInsurance') : t('settings.docOther')}
                                 {existingDoc && (
                                   <Badge variant={existingDoc.status === 'APPROVED' ? 'default' : existingDoc.status === 'REJECTED' ? 'destructive' : 'secondary'} className={existingDoc.status === 'APPROVED' ? 'bg-green-500' : ''}>
-                                    {existingDoc.status === 'PENDING' ? 'İnceleniyor' : existingDoc.status === 'APPROVED' ? 'Onaylandı' : 'Reddedildi'}
+                                    {existingDoc.status === 'PENDING' ? t('settings.statusPending') : existingDoc.status === 'APPROVED' ? t('settings.statusApproved') : t('settings.statusRejected')}
                                   </Badge>
                                 )}
                               </CardTitle>
@@ -407,14 +357,14 @@ export default function SettingsPage({
                             <CardContent className="p-4 pt-0">
                               {existingDoc ? (
                                 <div className="text-sm text-gray-600">
-                                  <p>Belge sisteme yüklendi.</p>
+                                  <p>{t('settings.docUploaded')}</p>
                                   {existingDoc.status === 'REJECTED' && existingDoc.rejection_reason && (
                                     <p className="text-red-500 mt-2 text-xs font-medium">Red Sebebi: {existingDoc.rejection_reason}</p>
                                   )}
                                   {(existingDoc.status === 'REJECTED' || existingDoc.status === 'PENDING') && (
                                     <div className="mt-3">
                                       <Label htmlFor={`doc-${type}`} className="cursor-pointer text-blue-600 text-xs font-semibold hover:underline">
-                                        Yeni Dosya Yükle
+                                        {t('settings.uploadNewDoc')}
                                       </Label>
                                       <Input id={`doc-${type}`} type="file" className="hidden" onChange={(e) => handleDocumentUpload(e, type)} disabled={uploading} accept="image/*,.pdf" />
                                     </div>
@@ -423,7 +373,7 @@ export default function SettingsPage({
                               ) : (
                                 <div>
                                   <Label htmlFor={`doc-${type}`} className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition-colors w-full justify-center">
-                                    <Upload className="h-4 w-4" /> {uploading ? 'Yükleniyor...' : 'Dosya Seç ve Yükle'}
+                                    <Upload className="h-4 w-4" /> {uploading ? t('settings.uploading') : t('settings.chooseAndUpload')}
                                   </Label>
                                   <Input id={`doc-${type}`} type="file" className="hidden" onChange={(e) => handleDocumentUpload(e, type)} disabled={uploading} accept="image/*,.pdf" />
                                 </div>

@@ -5,9 +5,10 @@ import { usePathname } from 'next/navigation'
 import { Wrench, Briefcase, ListTodo, Wallet, User, Star, LogOut, MessageSquare, ChevronRight, LayoutDashboard, Settings } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
-import { getTranslator } from '@/lib/i18n'
+import { useTranslation } from '@/components/providers/I18nProvider'
 import { motion } from 'framer-motion'
 import { buttonPress } from '@/lib/animation'
+import { ROLE_LINKS } from '@/lib/nav/role-links'
 
 interface SidebarProps {
   locale: string
@@ -19,27 +20,19 @@ export function DashboardSidebar({ locale, role, profileData }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
-  const t = getTranslator(locale)
+  const { t } = useTranslation()
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
     router.push(`/${locale}/login`)
   }
 
-  const proLinks = [
-    { name: t('sidebar.proLinks.feed'), href: `/${locale}/feed`, icon: LayoutDashboard },
-    { name: t('sidebar.proLinks.proposals'), href: `/${locale}/proposals`, icon: ListTodo },
-    { name: t('sidebar.proLinks.wallet'), href: `/${locale}/wallet`, icon: Wallet },
-    { name: t('sidebar.proLinks.profile'), href: `/${locale}/pro-profile`, icon: User },
-  ]
-
-  const customerLinks = [
-    { name: t('sidebar.customerLinks.jobs'), href: `/${locale}/jobs`, icon: ListTodo },
-    { name: t('sidebar.customerLinks.wizard'), href: `/${locale}/jobs/new`, icon: Wrench },
-    { name: t('sidebar.customerLinks.profile'), href: `/${locale}/customer-profile`, icon: User },
-  ]
-
-  const links = role === 'PROFESSIONAL' ? proLinks : customerLinks
+  const rawLinks = role === 'PROFESSIONAL' ? ROLE_LINKS.PROFESSIONAL : ROLE_LINKS.CUSTOMER
+  const links = rawLinks.map(item => ({
+    name: t(item.label),
+    href: `/${locale}${item.href}`,
+    icon: item.icon
+  }))
 
   return (
     <div className="hidden sm:flex sm:w-20 lg:w-72 bg-slate-950 text-slate-300 min-h-screen flex flex-col fixed left-0 top-0 overflow-y-auto border-r border-slate-800/60 shadow-2xl z-40">
@@ -66,7 +59,7 @@ export function DashboardSidebar({ locale, role, profileData }: SidebarProps) {
               </h3>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="flex h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-                <p className="text-xs text-slate-400 font-medium tracking-wide uppercase">
+                <p className="text-xs text-muted-foreground font-medium tracking-wide uppercase">
                   {role === 'PROFESSIONAL' ? t('sidebar.proAccount') : t('sidebar.customerAccount')}
                 </p>
               </div>
@@ -76,17 +69,17 @@ export function DashboardSidebar({ locale, role, profileData }: SidebarProps) {
           {role === 'PROFESSIONAL' && (
             <div className="space-y-3 mt-4 pt-4 border-t border-slate-800/80 w-full hidden lg:block">
               <div className="flex justify-between items-center text-sm group cursor-pointer">
-                <span className="text-slate-400 flex items-center gap-2 group-hover:text-slate-300 transition-colors"><Wallet className="h-4 w-4"/> {t('sidebar.balance')}</span>
+                <span className="text-muted-foreground flex items-center gap-2 group-hover:text-slate-300 transition-colors"><Wallet className="h-4 w-4"/> {t('sidebar.balance')}</span>
                 <span className="font-bold text-blue-400 group-hover:text-blue-300 transition-colors">{profileData?.token_balance || 0}</span>
               </div>
               <div className="flex justify-between items-center text-sm group cursor-pointer">
-                <span className="text-slate-400 flex items-center gap-2 group-hover:text-slate-300 transition-colors"><Star className="h-4 w-4 text-amber-500"/> {t('sidebar.score')}</span>
+                <span className="text-muted-foreground flex items-center gap-2 group-hover:text-slate-300 transition-colors"><Star className="h-4 w-4 text-amber-500"/> {t('sidebar.score')}</span>
                 <span className="font-bold text-amber-400 group-hover:text-amber-300 transition-colors">
                   {profileData?.avg_rating ? profileData.avg_rating.toFixed(1) : 'Yeni'}
                 </span>
               </div>
               <div className="flex justify-between items-center text-sm group cursor-pointer">
-                <span className="text-slate-400 flex items-center gap-2 group-hover:text-slate-300 transition-colors"><MessageSquare className="h-4 w-4"/> {t('sidebar.reviews')}</span>
+                <span className="text-muted-foreground flex items-center gap-2 group-hover:text-slate-300 transition-colors"><MessageSquare className="h-4 w-4"/> {t('sidebar.reviews')}</span>
                 <span className="font-bold text-slate-200 group-hover:text-white transition-colors">{profileData?.total_reviews || 0}</span>
               </div>
             </div>
@@ -108,7 +101,7 @@ export function DashboardSidebar({ locale, role, profileData }: SidebarProps) {
               className={`flex items-center justify-center lg:justify-start gap-3 px-3 py-3.5 lg:py-3 rounded-xl transition-all duration-200 group relative overflow-hidden min-h-[44px] min-w-[44px] ${
                 isActive 
                   ? 'bg-blue-600/10 text-blue-400 font-medium' 
-                  : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                  : 'text-muted-foreground hover:bg-slate-800/50 hover:text-slate-200'
               }`}
             >
               {isActive && (
@@ -130,7 +123,7 @@ export function DashboardSidebar({ locale, role, profileData }: SidebarProps) {
         <motion.div {...buttonPress}>
           <button
             onClick={handleLogout}
-            className="flex items-center justify-center gap-2 w-full px-3 py-3.5 lg:py-3 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all duration-200 font-medium border border-transparent hover:border-red-500/20 min-h-[44px]"
+            className="flex items-center justify-center gap-2 w-full px-3 py-3.5 lg:py-3 text-muted-foreground hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all duration-200 font-medium border border-transparent hover:border-red-500/20 min-h-[44px]"
           >
             <LogOut className="h-5 w-5 shrink-0" />
             <span className="hidden lg:block">{t('sidebar.logout')}</span>

@@ -2,8 +2,10 @@
 
 import { use, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useTranslation } from '@/components/providers/I18nProvider'
 
 function SearchRedirect({ locale }: { locale: string }) {
+  const { t } = useTranslation()
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -18,7 +20,7 @@ function SearchRedirect({ locale }: { locale: string }) {
         <div className="h-4 w-4 bg-white rounded-xs" />
       </div>
       <p className="text-gray-500 font-medium text-sm animate-pulse">
-        Yönlendiriliyorsunuz, lütfen bekleyin...
+        {t('search.redirecting')}
       </p>
     </div>
   )
@@ -30,10 +32,11 @@ export default function SearchPage({
   params: Promise<{ locale: string }>
 }) {
   const { locale } = use(params)
+  const { t } = useTranslation()
   return (
     <Suspense fallback={
       <div className="flex-1 flex items-center justify-center bg-gray-50 min-h-screen">
-        <p className="text-gray-400 animate-pulse">Yükleniyor...</p>
+        <p className="text-muted-foreground animate-pulse">{t('search.loading')}</p>
       </div>
     }>
       <SearchRedirect locale={locale} />

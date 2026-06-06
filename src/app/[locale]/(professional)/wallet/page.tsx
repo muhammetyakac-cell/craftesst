@@ -1,10 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Wrench, ArrowLeft, Coins, Package, TrendingUp, Clock } from 'lucide-react'
+import { Card, CardContent } from "@/components/ui/card"
+import { ArrowLeft, Coins, Package, TrendingUp, Clock } from 'lucide-react'
 import { redirect } from 'next/navigation'
+import { getTranslator } from '@/lib/i18n'
 import { AnimatedBalanceCard, AnimatedPackageGrid, AnimatedPackageCard } from '@/components/wallet/AnimatedWallet'
 import { AnimatedSection } from '@/components/animations'
 
@@ -19,6 +19,8 @@ export default async function WalletPage({
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/${locale}/login`)
 
+  const t = await getTranslator(locale)
+
   // Professional bilgisi
   const { data: professional } = await supabase
     .from('professionals')
@@ -30,7 +32,7 @@ export default async function WalletPage({
   const { data: transactions } = await supabase
     .from('token_transactions')
     .select('*')
-    .eq('professional_id', professional?.id)
+    .eq('professional_id', professional?.id || '')
     .order('created_at', { ascending: false })
     .limit(20)
 
@@ -42,10 +44,10 @@ export default async function WalletPage({
     .order('token_count', { ascending: true })
 
   const txTypeLabels: Record<string, string> = {
-    'PURCHASE': '💳 Satın Alma',
-    'SPEND': '🔓 Harcama',
-    'EXPIRE': '⏰ Süresi Doldu',
-    'GIFT': '🎁 Hediye',
+    'PURCHASE': '💳 ' + t('wallet.typePurchase'),
+    'SPEND': '🔓 ' + t('wallet.typeSpend'),
+    'EXPIRE': '⏰ ' + t('wallet.typeExpire'),
+    'GIFT': '🎁 ' + t('wallet.typeGift'),
   }
   const txTypeColors: Record<string, string> = {
     'PURCHASE': 'text-green-600',
@@ -59,7 +61,7 @@ export default async function WalletPage({
 
       <div className="max-w-4xl mx-auto px-6 py-8">
         <Link href={`/${locale}/feed`} className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 mb-6">
-          <ArrowLeft className="mr-1.5 h-4 w-4" /> Geri
+          <ArrowLeft className="mr-1.5 h-4 w-4" /> {t('wallet.back')}
         </Link>
 
         {/* Bakiye Kartı — Count-up animasyonu + scale-in */}
@@ -72,7 +74,7 @@ export default async function WalletPage({
         {/* Token Paketleri — Stagger animasyonu */}
         <AnimatedSection as="div" className="mb-4">
           <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Package className="h-5 w-5 text-blue-600" /> Token Satın Al
+            <Package className="h-5 w-5 text-blue-600" /> {t('wallet.title')}
           </h2>
         </AnimatedSection>
         <AnimatedPackageGrid>
@@ -85,7 +87,7 @@ export default async function WalletPage({
                 }`}>
                   {isPopular && (
                     <div className="absolute top-0 right-0 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
-                      Popüler
+                      {t('wallet.popular')}
                     </div>
                   )}
                   <CardContent className="pt-6 pb-5 text-center">
@@ -97,16 +99,16 @@ export default async function WalletPage({
                     <h3 className="font-bold text-lg text-gray-900 capitalize mb-1">{pkg.name}</h3>
                     <div className="flex items-baseline justify-center gap-1 mb-1">
                       <span className="text-3xl font-extrabold text-gray-900">{pkg.token_count}</span>
-                      <span className="text-gray-400 text-sm">token</span>
+                      <span className="text-muted-foreground text-sm">{t('wallet.token')}</span>
                     </div>
                     <p className="text-2xl font-bold text-blue-600 mb-1">€{pkg.price_eur}</p>
-                    <p className="text-xs text-gray-400 mb-4">
-                      €{(pkg.price_eur / pkg.token_count).toFixed(2)}/token
+                    <p className="text-xs text-muted-foreground mb-4">
+                      €{(pkg.price_eur / pkg.token_count).toFixed(2)}{t('wallet.perToken')}
                     </p>
                     <Button className={`w-full rounded-lg h-10 ${
                       isPopular ? 'bg-blue-600 hover:bg-blue-700' : 'bg-gray-900 hover:bg-gray-800'
                     }`}>
-                      Satın Al
+                      {t('wallet.buy')}
                     </Button>
                   </CardContent>
                 </Card>
@@ -118,15 +120,15 @@ export default async function WalletPage({
         {/* İşlem Geçmişi — Fade-in */}
         <AnimatedSection as="div">
           <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-blue-600" /> İşlem Geçmişi
+            <TrendingUp className="h-5 w-5 text-blue-600" /> {t('wallet.transactionHistory')}
           </h2>
           <Card className="border-gray-100">
             <CardContent className="p-0">
               {(!transactions || transactions.length === 0) ? (
-                <div className="py-12 text-center text-gray-400">
-                  <Clock className="h-8 w-8 mx-auto mb-3 text-gray-300" />
-                  <p>Henüz işlem yok.</p>
-                </div>
+                  <div className="py-12 text-center text-muted-foreground">
+                    <Clock className="h-8 w-8 mx-auto mb-3 text-muted-foreground" />
+                    <p>{t('wallet.noTransactions')}</p>
+                  </div>
               ) : (
                 <div className="divide-y divide-gray-50">
                   {transactions.map((tx: any) => (
@@ -138,8 +140,8 @@ export default async function WalletPage({
                             {txTypeLabels[tx.type]?.split(' ').slice(1).join(' ')}
                             {tx.package_name && tx.type === 'PURCHASE' && ` — ${tx.package_name}`}
                           </p>
-                          <p className="text-xs text-gray-400">
-                            {new Date(tx.created_at).toLocaleDateString('tr-TR', {
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(tx.created_at).toLocaleDateString(locale, {
                               day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
                             })}
                           </p>
@@ -149,7 +151,7 @@ export default async function WalletPage({
                         <span className={`text-sm font-bold ${txTypeColors[tx.type]}`}>
                           {tx.amount > 0 ? '+' : ''}{tx.amount}
                         </span>
-                        <p className="text-xs text-gray-400">Bakiye: {tx.balance_after}</p>
+                        <p className="text-xs text-muted-foreground">{t('wallet.balanceAfter')}: {tx.balance_after}</p>
                       </div>
                     </div>
                   ))}

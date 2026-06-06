@@ -16,8 +16,15 @@ import {
   UserPlus,
   Download
 } from 'lucide-react'
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
 import { createClient } from '@/lib/supabase/client'
-import { adjustProfessionalTokens } from '@/app/actions/admin'
+import { adjustProfessionalTokens } from '@/app/actions/admin/tokens'
 
 export default function TokenLedgerPage({
   params,
@@ -91,7 +98,7 @@ export default function TokenLedgerPage({
     const nextWeekly = type === 'weekly' ? !campaignSettings.weekly_gift_enabled : campaignSettings.weekly_gift_enabled
     const nextMonthly = type === 'monthly' ? !campaignSettings.monthly_gift_enabled : campaignSettings.monthly_gift_enabled
     
-    const { updateCampaignSettings } = await import('@/app/actions/admin')
+    const { updateCampaignSettings } = await import('@/app/actions/admin/tokens')
     const res = await updateCampaignSettings(nextWeekly, nextMonthly)
     
     if (res.success) {
@@ -196,7 +203,7 @@ export default function TokenLedgerPage({
       case 'GIFT':
         return <Badge className="bg-blue-500/10 text-blue-400 border-blue-500/20 font-extrabold text-[10px] tracking-wide">HEDİYE</Badge>
       case 'EXPIRE':
-        return <Badge className="bg-gray-500/10 text-gray-400 border-gray-500/20 font-extrabold text-[10px] tracking-wide">SÜRE AŞIMI</Badge>
+        return <Badge className="bg-gray-500/10 text-muted-foreground border-gray-500/20 font-extrabold text-[10px] tracking-wide">SÜRE AŞIMI</Badge>
       default:
         return <Badge>{type}</Badge>
     }
@@ -206,7 +213,7 @@ export default function TokenLedgerPage({
     return (
       <div className="flex flex-col items-center justify-center min-h-[300px]">
         <div className="animate-spin h-8 w-8 border-4 border-cyan-500 border-t-transparent rounded-full mb-3" />
-        <p className="text-gray-400 text-sm">Token işlemleri yükleniyor...</p>
+        <p className="text-muted-foreground text-sm">Token işlemleri yükleniyor...</p>
       </div>
     )
   }
@@ -220,11 +227,11 @@ export default function TokenLedgerPage({
             <span>Token İşlemleri</span>
             <Coins className="h-6 w-6 text-cyan-500" />
           </h1>
-          <p className="text-gray-400 text-sm mt-1">Platform genelindeki satın alma, teklif açma ve hediye bakiyeleri izleyin. Ustaya manuel token ataması gerçekleştirin.</p>
+          <p className="text-muted-foreground text-sm mt-1">Platform genelindeki satın alma, teklif açma ve hediye bakiyeleri izleyin. Ustaya manuel token ataması gerçekleştirin.</p>
         </div>
         <Button
           onClick={exportToCSV}
-          className="sm:w-auto bg-gray-900 border border-white/10 hover:bg-white/5 text-gray-300 rounded-xl font-bold h-11 flex items-center gap-1.5 self-end sm:self-center"
+          className="sm:w-auto bg-gray-900 border border-white/10 hover:bg-white/5 text-muted-foreground rounded-xl font-bold h-11 flex items-center gap-1.5 self-end sm:self-center"
         >
           <Download className="h-4.5 w-4.5" />
           <span>CSV Olarak Aktar</span>
@@ -241,7 +248,7 @@ export default function TokenLedgerPage({
               <Sparkles className="h-5 w-5 text-yellow-500" />
               Manuel Token Tanımlama / Hediye
             </CardTitle>
-            <CardDescription className="text-gray-400 text-xs">
+            <CardDescription className="text-muted-foreground text-xs">
               Seçilen usta hesabına manuel olarak artı bakiye ekleyebilir veya ceza/iptal durumlarında eksi bakiye yansıtabilirsiniz.
             </CardDescription>
           </CardHeader>
@@ -252,7 +259,7 @@ export default function TokenLedgerPage({
                 
                 {/* Select Professional */}
                 <div className="space-y-2 relative">
-                  <Label className="text-xs text-gray-400 font-bold uppercase tracking-wider">Hedef Usta Seçin *</Label>
+                  <Label className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Hedef Usta Seçin *</Label>
                   <Input
                     type="text"
                     placeholder="Usta veya e-posta ara..."
@@ -294,7 +301,7 @@ export default function TokenLedgerPage({
 
                 {/* Token Amount */}
                 <div className="space-y-2">
-                  <Label htmlFor="globalTokenAmount" className="text-xs text-gray-400 font-bold uppercase tracking-wider">Değişim Miktarı *</Label>
+                  <Label htmlFor="globalTokenAmount" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Değişim Miktarı *</Label>
                   <Input
                     id="globalTokenAmount"
                     type="number"
@@ -309,7 +316,7 @@ export default function TokenLedgerPage({
 
               {/* Reason */}
               <div className="space-y-2">
-                <Label htmlFor="globalTokenReason" className="text-xs text-gray-400 font-bold uppercase tracking-wider">Gerekçe / Paket Adı *</Label>
+                <Label htmlFor="globalTokenReason" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Gerekçe / Paket Adı *</Label>
                 <Input
                   id="globalTokenReason"
                   type="text"
@@ -344,7 +351,7 @@ export default function TokenLedgerPage({
                 <Sparkles className="h-5 w-5 text-cyan-500" />
                 Hediye Token Kampanyaları
               </CardTitle>
-              <CardDescription className="text-gray-400 text-xs">
+              <CardDescription className="text-muted-foreground text-xs">
                 Otomatik cron işleri ile dağıtılan hediye token kampanyalarını aktif/pasif hale getirin.
               </CardDescription>
             </CardHeader>
@@ -353,7 +360,7 @@ export default function TokenLedgerPage({
               <div className="flex items-center justify-between gap-4 p-3.5 bg-gray-950 rounded-xl border border-white/5">
                 <div className="space-y-1">
                   <p className="text-xs font-bold text-white">Haftalık Hediye Kampanyası</p>
-                  <p className="text-[10px] text-gray-400 leading-relaxed">Aktif ustalara her Pazartesi +3 token tanımlanır.</p>
+                  <p className="text-[10px] text-muted-foreground leading-relaxed">Aktif ustalara her Pazartesi +3 token tanımlanır.</p>
                 </div>
                 <button
                   type="button"
@@ -362,7 +369,7 @@ export default function TokenLedgerPage({
                   className={`px-3.5 py-2 rounded-xl text-[10px] font-black tracking-wider uppercase transition-all cursor-pointer border-0 ${
                     campaignSettings?.weekly_gift_enabled
                       ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25 hover:bg-emerald-600'
-                      : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                      : 'bg-gray-800 text-muted-foreground hover:bg-gray-700'
                   }`}
                 >
                   {campaignSettings?.weekly_gift_enabled ? 'AKTİF' : 'PASİF'}
@@ -373,7 +380,7 @@ export default function TokenLedgerPage({
               <div className="flex items-center justify-between gap-4 p-3.5 bg-gray-950 rounded-xl border border-white/5">
                 <div className="space-y-1">
                   <p className="text-xs font-bold text-white">Aylık Hediye Kampanyası</p>
-                  <p className="text-[10px] text-gray-400 leading-relaxed">Aktif ustalara her ayın 1'inde +10 token tanımlanır.</p>
+                  <p className="text-[10px] text-muted-foreground leading-relaxed">Aktif ustalara her ayın 1'inde +10 token tanımlanır.</p>
                 </div>
                 <button
                   type="button"
@@ -382,7 +389,7 @@ export default function TokenLedgerPage({
                   className={`px-3.5 py-2 rounded-xl text-[10px] font-black tracking-wider uppercase transition-all cursor-pointer border-0 ${
                     campaignSettings?.monthly_gift_enabled
                       ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25 hover:bg-emerald-600'
-                      : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                      : 'bg-gray-800 text-muted-foreground hover:bg-gray-700'
                   }`}
                 >
                   {campaignSettings?.monthly_gift_enabled ? 'AKTİF' : 'PASİF'}
@@ -399,7 +406,7 @@ export default function TokenLedgerPage({
                 Sistem Kuralları
               </CardTitle>
             </CardHeader>
-            <CardContent className="pt-6 space-y-4 text-xs text-gray-400 leading-relaxed">
+            <CardContent className="pt-6 space-y-4 text-xs text-muted-foreground leading-relaxed">
               <p>
                 1. **Hoşgeldin Hediyesi**: Bir usta başvurusu onaylandığında sisteme otomatik olarak bir **GIFT** işlemi yazılır ve ustanın bakiyesine **+3 token** tanımlanır.
               </p>
@@ -423,11 +430,11 @@ export default function TokenLedgerPage({
           </h2>
         </div>
 
-        {/* Ledger Filter and Search */}
-        <Card className="border border-white/5 bg-gray-900 shadow-xl">
-          <CardContent className="p-6 flex flex-col md:flex-row gap-4 items-center justify-between">
+        {/* Ledger Filter and Search - Desktop */}
+        <Card className="hidden xl:block border border-white/5 bg-gray-900 shadow-xl">
+          <CardContent className="p-6 flex flex-row gap-4 items-center justify-between">
             {/* Search */}
-            <div className="relative w-full md:w-80">
+            <div className="relative w-80">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 h-4.5 w-4.5" />
               <Input
                 type="text"
@@ -439,7 +446,7 @@ export default function TokenLedgerPage({
             </div>
 
             {/* Filter Tx Type Tabs */}
-            <div className="flex bg-gray-950 p-1 rounded-xl border border-white/5 w-full md:w-auto overflow-x-auto">
+            <div className="flex bg-gray-950 p-1 rounded-xl border border-white/5 w-auto overflow-x-auto">
               {[
                 { id: 'all', label: 'Tümü' },
                 { id: 'PURCHASE', label: 'Satın Alma' },
@@ -454,7 +461,7 @@ export default function TokenLedgerPage({
                     px-4 py-2 rounded-lg text-xs font-bold tracking-wide transition-all border-0 cursor-pointer whitespace-nowrap
                     ${typeFilter === tab.id
                       ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-cyan-900/30'
-                      : 'text-gray-400 hover:text-white bg-transparent'
+                      : 'text-muted-foreground hover:text-white bg-transparent'
                     }
                   `}
                 >
@@ -464,6 +471,71 @@ export default function TokenLedgerPage({
             </div>
           </CardContent>
         </Card>
+
+        {/* Filter Drawer - Mobile */}
+        <div className="xl:hidden">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button variant="outline" className="w-full bg-gray-900 border-white/10 text-white h-12 flex items-center justify-between px-4 rounded-xl shadow-lg">
+                <div className="flex items-center gap-2">
+                  <Search className="h-4.5 w-4.5 text-cyan-400" />
+                  <span className="font-semibold">Arama & Filtreler</span>
+                </div>
+                <Badge className="bg-cyan-500/10 text-cyan-400 border-cyan-500/20">{filteredTxs.length} Sonuç</Badge>
+              </Button>
+            </DrawerTrigger>
+            <DrawerContent className="bg-slate-950 border-slate-800 text-slate-100">
+              <div className="mx-auto w-full max-w-sm p-4 space-y-6">
+                <div>
+                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 block">Arama</label>
+                  <div className="relative">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 h-4.5 w-4.5" />
+                    <Input
+                      type="text"
+                      placeholder="Usta veya açıklama ara..."
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      className="pl-10 h-12 bg-gray-900 border-white/10 text-white rounded-xl placeholder:text-gray-600"
+                    />
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 block">İşlem Türü</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { id: 'all', label: 'Tümü' },
+                      { id: 'PURCHASE', label: 'Satın Alma' },
+                      { id: 'SPEND', label: 'Harcama' },
+                      { id: 'GIFT', label: 'Hediye' },
+                      { id: 'EXPIRE', label: 'Süre Aşımı' },
+                    ].map((tab) => (
+                      <button
+                        key={`mob-${tab.id}`}
+                        onClick={() => setTypeFilter(tab.id)}
+                        className={`
+                          h-10 rounded-lg text-xs font-bold transition-all border
+                          ${typeFilter === tab.id
+                            ? 'bg-blue-500/10 border-blue-500/30 text-blue-400'
+                            : 'bg-slate-900 border-slate-800 text-muted-foreground hover:text-white'
+                          }
+                        `}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <DrawerFooter className="px-0 pb-0 pt-2">
+                  <DrawerClose asChild>
+                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12 rounded-xl">Sonuçları Gör ({filteredTxs.length})</Button>
+                  </DrawerClose>
+                </DrawerFooter>
+              </div>
+            </DrawerContent>
+          </Drawer>
+        </div>
 
         {/* Ledger Logs Table */}
         <Card className="border border-white/5 bg-gray-900 shadow-xl overflow-hidden">
@@ -475,7 +547,7 @@ export default function TokenLedgerPage({
                 {/* Desktop Table View */}
                 <table className="hidden lg:table w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="bg-gray-950 text-gray-400 text-xs font-bold uppercase tracking-wider border-b border-white/5">
+                    <tr className="bg-gray-950 text-muted-foreground text-xs font-bold uppercase tracking-wider border-b border-white/5">
                       <th className="py-4 px-5">Usta</th>
                       <th className="py-4 px-5">Tarih</th>
                       <th className="py-4 px-5">İşlem Türü</th>
@@ -489,13 +561,13 @@ export default function TokenLedgerPage({
                   <tbody className="divide-y divide-white/5">
                     {filteredTxs.map((tx) => (
                       <tr key={tx.id} className="hover:bg-white/[0.01] transition-colors">
-                        <td className="py-4 px-5 font-semibold text-gray-300">
+                        <td className="py-4 px-5 font-semibold text-muted-foreground">
                           <div className="flex flex-col gap-0.5 max-w-xs">
                             <span className="truncate">{tx.professionals?.display_name || 'Usta Silinmiş'}</span>
                             <span className="text-[10px] text-gray-500 font-bold truncate">{tx.professionals?.profiles?.email}</span>
                           </div>
                         </td>
-                        <td className="py-4 px-5 font-medium text-gray-400">
+                        <td className="py-4 px-5 font-medium text-muted-foreground">
                           {new Date(tx.created_at).toLocaleString('tr-TR')}
                         </td>
                         <td className="py-4 px-5">{getTxTypeBadge(tx.type)}</td>
@@ -503,8 +575,8 @@ export default function TokenLedgerPage({
                           {tx.amount >= 0 ? `+${tx.amount}` : tx.amount}
                         </td>
                         <td className="py-4 px-5 text-right font-bold text-gray-500">{tx.balance_before}</td>
-                        <td className="py-4 px-5 text-right font-bold text-gray-400">{tx.balance_after}</td>
-                        <td className="py-4 px-5 text-xs text-gray-400 font-medium max-w-xs truncate">
+                        <td className="py-4 px-5 text-right font-bold text-muted-foreground">{tx.balance_after}</td>
+                        <td className="py-4 px-5 text-xs text-muted-foreground font-medium max-w-xs truncate">
                           {tx.package_name || '-'}
                         </td>
                         <td className="py-4 px-5 text-right font-bold text-emerald-400">
@@ -516,24 +588,50 @@ export default function TokenLedgerPage({
                 </table>
 
                 {/* Mobile/Tablet Card View */}
-                <div className="lg:hidden block divide-y divide-white/5">
+                <div className="lg:hidden p-4 grid gap-4 bg-gray-950">
                   {filteredTxs.map((tx) => (
-                    <div key={tx.id} className="p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex flex-col gap-0.5 max-w-xs">
-                          <span className="font-semibold text-white truncate">{tx.professionals?.display_name || 'Usta Silinmiş'}</span>
+                    <div key={tx.id} className="bg-gray-900 border border-white/10 rounded-xl p-4 space-y-4 shadow-sm relative">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-col gap-0.5 min-w-0">
+                          <span className="font-bold text-white text-sm truncate">{tx.professionals?.display_name || 'Usta Silinmiş'}</span>
                           <span className="text-[10px] text-gray-500 font-bold truncate">{tx.professionals?.profiles?.email}</span>
                         </div>
-                        <div>{getTxTypeBadge(tx.type)}</div>
+                        <div className="shrink-0">{getTxTypeBadge(tx.type)}</div>
                       </div>
                       
-                      <div className="grid grid-cols-2 gap-y-2 gap-x-4 text-xs text-gray-400">
-                        <div>Tarih: <span className="text-gray-300 font-medium">{new Date(tx.created_at).toLocaleString('tr-TR')}</span></div>
-                        <div className="text-right">Miktar: <span className={`font-black ${tx.amount >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{tx.amount >= 0 ? `+${tx.amount}` : tx.amount}</span></div>
-                        <div>Önceki: <span className="text-gray-300 font-medium">{tx.balance_before}</span></div>
-                        <div className="text-right">Sonraki: <span className="text-gray-300 font-medium">{tx.balance_after}</span></div>
-                        {tx.package_name && <div className="col-span-2">Açıklama: <span className="text-gray-300 font-medium">{tx.package_name}</span></div>}
-                        {tx.amount_paid && <div className="col-span-2">Ödenen Tutar: <span className="text-emerald-400 font-bold">€{tx.amount_paid.toFixed(2)}</span></div>}
+                      <div className="bg-gray-950/50 rounded-lg p-3 border border-white/5 space-y-2 text-xs">
+                        <div className="flex justify-between items-center pb-2 border-b border-white/5">
+                          <span className="text-gray-500 font-bold">İşlem Tarihi:</span>
+                          <span className="text-muted-foreground font-semibold">{new Date(tx.created_at).toLocaleString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                        
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-500 font-bold">Miktar:</span>
+                          <span className={`font-black text-sm ${tx.amount >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                            {tx.amount >= 0 ? `+${tx.amount}` : tx.amount} Token
+                          </span>
+                        </div>
+                        
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-500 font-bold">Bakiye (Önce/Sonra):</span>
+                          <span className="text-muted-foreground font-semibold">
+                            {tx.balance_before} <span className="text-gray-600 mx-1">→</span> {tx.balance_after}
+                          </span>
+                        </div>
+                        
+                        {tx.package_name && (
+                          <div className="flex justify-between items-start gap-4 pt-2 border-t border-white/5 mt-2">
+                            <span className="text-gray-500 font-bold shrink-0">Açıklama:</span>
+                            <span className="text-muted-foreground font-semibold text-right line-clamp-2">{tx.package_name}</span>
+                          </div>
+                        )}
+                        
+                        {tx.amount_paid && (
+                          <div className="flex justify-between items-center pt-2 border-t border-white/5">
+                            <span className="text-gray-500 font-bold">Ödenen Tutar:</span>
+                            <span className="text-emerald-400 font-bold">€{tx.amount_paid.toFixed(2)}</span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}

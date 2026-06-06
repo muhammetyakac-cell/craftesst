@@ -18,7 +18,7 @@ import {
   FileSpreadsheet
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { approveProfessional, rejectProfessional } from '@/app/actions/admin'
+import { approveProfessional, rejectProfessional } from '@/app/actions/admin/approvals'
 
 export default function AdminDashboardPage({
   params,
@@ -47,18 +47,19 @@ export default function AdminDashboardPage({
     setLoading(true)
     try {
       // 1. Fetch pre-calculated stats report
-      const { getAdminStatsReport } = await import('@/app/actions/admin')
+      const { getAdminStatsReport } = await import('@/app/actions/admin/stats')
       const reportRes = await getAdminStatsReport()
 
       if (reportRes.success && reportRes.stats) {
+        const statsData = reportRes.stats as any;
         setStats({
-          totalPros: reportRes.stats.totalPros || 0,
-          pendingPros: reportRes.stats.pendingPros || 0,
-          activeJobs: reportRes.stats.activeJobs || 0,
-          totalProposals: reportRes.stats.totalProposals || 0,
-          purchasedTokens: reportRes.stats.purchasedTokens || 0,
-          revenue: reportRes.stats.revenue || 0,
-          completedJobsThisMonth: reportRes.stats.completedJobsThisMonth || 0
+          totalPros: statsData.totalPros || 0,
+          pendingPros: statsData.pendingPros || 0,
+          activeJobs: statsData.activeJobs || 0,
+          totalProposals: statsData.totalProposals || 0,
+          purchasedTokens: statsData.purchasedTokens || 0,
+          revenue: statsData.revenue || 0,
+          completedJobsThisMonth: statsData.completedJobsThisMonth || 0
         })
       }
 
@@ -137,7 +138,7 @@ export default function AdminDashboardPage({
     return (
       <div className="flex flex-col items-center justify-center min-h-[300px]">
         <div className="animate-spin h-8 w-8 border-4 border-cyan-500 border-t-transparent rounded-full mb-3" />
-        <p className="text-gray-400 text-sm">Dashboard verileri yükleniyor...</p>
+        <p className="text-muted-foreground text-sm">Dashboard verileri yükleniyor...</p>
       </div>
     )
   }
@@ -161,7 +162,7 @@ export default function AdminDashboardPage({
       case 'GIFT':
         return <Badge className="bg-blue-500/10 text-blue-400 border-blue-500/20">HEDİYE</Badge>
       case 'EXPIRE':
-        return <Badge className="bg-gray-500/10 text-gray-400 border-gray-500/20">SÜRE AŞIMI</Badge>
+        return <Badge className="bg-gray-500/10 text-muted-foreground border-gray-500/20">SÜRE AŞIMI</Badge>
       default:
         return <Badge>{type}</Badge>
     }
@@ -175,7 +176,7 @@ export default function AdminDashboardPage({
           <span>Genel Bakış</span>
           <TrendingUp className="h-6 w-6 text-cyan-500" />
         </h1>
-        <p className="text-gray-400 text-sm mt-1">Platformun mevcut durumunu, canlı istatistiklerini ve bekleyen işleri izleyin.</p>
+        <p className="text-muted-foreground text-sm mt-1">Platformun mevcut durumunu, canlı istatistiklerini ve bekleyen işleri izleyin.</p>
       </div>
 
       {/* Metrics Grid */}
@@ -185,7 +186,7 @@ export default function AdminDashboardPage({
             <CardContent className="p-6">
               <div className="flex items-start justify-between">
                 <div className="space-y-2">
-                  <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">{stat.label}</p>
+                  <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">{stat.label}</p>
                   <p className="text-3xl font-black text-white tracking-tight">{stat.value}</p>
                 </div>
                 <div className={`h-11 w-11 rounded-2xl bg-gradient-to-br ${stat.color} border flex items-center justify-center shadow-inner`}>
@@ -228,7 +229,7 @@ export default function AdminDashboardPage({
                       <span className="font-extrabold text-white text-base">{pro.display_name}</span>
                       <Badge className="bg-yellow-500/10 text-yellow-400 border-yellow-500/20 font-bold text-[10px]">ONAY BEKLİYOR</Badge>
                     </div>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-400 font-medium">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground font-medium">
                       <span>📧 {pro.profiles?.email}</span>
                       <span>📍 {pro.city} ({pro.postal_code})</span>
                       <span>📞 {pro.phone}</span>
@@ -237,7 +238,7 @@ export default function AdminDashboardPage({
                   </div>
                   <div className="flex gap-2 w-full sm:w-auto shrink-0 justify-end">
                     <Link href={`/${locale}/admin/professionals/${pro.id}`}>
-                      <Button variant="outline" size="sm" className="h-9 border-white/10 hover:bg-white/5 text-gray-300 rounded-lg text-xs font-bold">
+                      <Button variant="outline" size="sm" className="h-9 border-white/10 hover:bg-white/5 text-muted-foreground rounded-lg text-xs font-bold">
                         İncele
                       </Button>
                     </Link>
@@ -298,7 +299,7 @@ export default function AdminDashboardPage({
                           </span>
                         </div>
                         <h4 className="font-bold text-white truncate text-sm leading-snug">{job.title}</h4>
-                        <p className="text-xs text-gray-400 font-medium">📍 {job.city} · Müşteri: {job.profiles?.full_name}</p>
+                        <p className="text-xs text-muted-foreground font-medium">📍 {job.city} · Müşteri: {job.profiles?.full_name}</p>
                       </div>
                       <div className="shrink-0 flex flex-col items-end gap-1">
                         <Badge className={`
@@ -307,7 +308,7 @@ export default function AdminDashboardPage({
                           ${job.status === 'IN_PROGRESS' ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' : ''}
                           ${job.status === 'COMPLETED' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : ''}
                           ${job.status === 'CANCELLED' ? 'bg-red-500/10 text-red-400 border-red-500/20' : ''}
-                          ${job.status === 'EXPIRED' ? 'bg-gray-500/10 text-gray-400 border-gray-500/20' : ''}
+                          ${job.status === 'EXPIRED' ? 'bg-gray-500/10 text-muted-foreground border-gray-500/20' : ''}
                         `}>
                           {job.status}
                         </Badge>
@@ -347,7 +348,7 @@ export default function AdminDashboardPage({
                             {new Date(tx.created_at).toLocaleDateString('tr-TR')}
                           </span>
                         </div>
-                        <p className="text-xs text-gray-400 font-medium truncate">
+                        <p className="text-xs text-muted-foreground font-medium truncate">
                           Sebep: {tx.package_name || 'belirtilmemiş'}
                         </p>
                       </div>

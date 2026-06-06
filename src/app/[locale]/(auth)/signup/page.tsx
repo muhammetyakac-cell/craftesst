@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { createClient } from '@/lib/supabase/client'
-import { useTranslation } from '@/lib/i18n'
+import { useTranslation } from '@/components/providers/I18nProvider'
 import { AuthSplitLayout } from '@/components/layout/AuthSplitLayout'
 import { motion } from 'framer-motion'
 import { staggerContainer, fadeInUp, buttonPress } from '@/lib/animation'
-import { AlertCircle, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { FormMessage } from '@/components/ui/form-message'
 
 function SignupForm({ locale }: { locale: string }) {
   const [email, setEmail] = useState('')
@@ -20,15 +21,56 @@ function SignupForm({ locale }: { locale: string }) {
   const [phone, setPhone] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string; fullName?: string; phone?: string }>({})
   const [shake, setShake] = useState(false)
   const router = useRouter()
   const supabase = createClient()
-  const t = useTranslation(locale)
+  const { t } = useTranslation()
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
+    setSuccess(null)
+    setFieldErrors({})
+
+    let hasErrors = false
+    const newFieldErrors: { email?: string; password?: string; fullName?: string; phone?: string } = {}
+
+    if (!fullName) {
+      newFieldErrors.fullName = t('errors.requiredField')
+      hasErrors = true
+    }
+    
+    if (!phone) {
+      newFieldErrors.phone = t('errors.requiredField')
+      hasErrors = true
+    }
+
+    if (!email) {
+      newFieldErrors.email = t('errors.requiredField')
+      hasErrors = true
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      newFieldErrors.email = t('errors.invalidEmail')
+      hasErrors = true
+    }
+
+    if (!password) {
+      newFieldErrors.password = t('errors.requiredField')
+      hasErrors = true
+    } else if (password.length < 6) {
+      newFieldErrors.password = t('errors.passwordTooShort')
+      hasErrors = true
+    }
+
+    if (hasErrors) {
+      setFieldErrors(newFieldErrors)
+      setShake(true)
+      setTimeout(() => setShake(false), 500)
+      setLoading(false)
+      return
+    }
 
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
@@ -43,16 +85,23 @@ function SignupForm({ locale }: { locale: string }) {
     })
 
     if (signUpError) {
-      setError(signUpError.message)
+      if (signUpError.message.includes('already registered')) {
+        setError(t('errors.emailAlreadyInUse'))
+      } else {
+        setError(signUpError.message)
+      }
       setShake(true)
       setTimeout(() => setShake(false), 500)
       setLoading(false)
       return
     }
 
-    // Kayıt başarılı — müşteri paneline yönlendir
-    router.push(`/${locale}/jobs`)
-    router.refresh()
+    // Başarılı kayıt — yeşil animasyon göster ve yönlendir
+    setSuccess(t('errors.successRegistration'))
+    setTimeout(() => {
+      router.push(`/${locale}/jobs`)
+      router.refresh()
+    }, 1500)
   }
 
   return (
@@ -79,12 +128,8 @@ function SignupForm({ locale }: { locale: string }) {
           onSubmit={handleSignup} 
           className={`space-y-5 ${shake ? 'animate-shake' : ''}`}
         >
-          {error && (
-            <div className="flex items-start gap-3 p-4 text-sm text-destructive bg-destructive/10 rounded-xl border border-destructive/20">
-              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
-              <p>{error}</p>
-            </div>
-          )}
+          {error && <FormMessage message={error} type="error" />}
+          {success && <FormMessage message={success} type="success" />}
 
           <div className="space-y-4">
             <div className="space-y-2">
@@ -93,10 +138,13 @@ function SignupForm({ locale }: { locale: string }) {
                 id="fullName"
                 placeholder={t('auth.fullNamePlaceholder')}
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-                className="h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
+                onChange={(e) => {
+                  setFullName(e.target.value)
+                  if (fieldErrors.fullName) setFieldErrors(prev => ({ ...prev, fullName: undefined }))
+                }}
+                className={fieldErrors.fullName ? "border-destructive focus-visible:ring-destructive" : "h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"}
               />
+              <FormMessage message={fieldErrors.fullName} type="error" />
             </div>
             
             <div className="space-y-2">
@@ -106,10 +154,13 @@ function SignupForm({ locale }: { locale: string }) {
                 type="tel"
                 placeholder={t('auth.phonePlaceholder')}
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                required
-                className="h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
+                onChange={(e) => {
+                  setPhone(e.target.value)
+                  if (fieldErrors.phone) setFieldErrors(prev => ({ ...prev, phone: undefined }))
+                }}
+                className={fieldErrors.phone ? "border-destructive focus-visible:ring-destructive" : "h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"}
               />
+              <FormMessage message={fieldErrors.phone} type="error" />
             </div>
 
             <div className="space-y-2">
@@ -119,10 +170,13 @@ function SignupForm({ locale }: { locale: string }) {
                 type="email"
                 placeholder={t('auth.emailPlaceholder')}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  if (fieldErrors.email) setFieldErrors(prev => ({ ...prev, email: undefined }))
+                }}
+                className={fieldErrors.email ? "border-destructive focus-visible:ring-destructive" : "h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"}
               />
+              <FormMessage message={fieldErrors.email} type="error" />
             </div>
 
             <div className="space-y-2">
@@ -132,11 +186,13 @@ function SignupForm({ locale }: { locale: string }) {
                 type="password"
                 placeholder={t('auth.passwordPlaceholder')}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-                className="h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: undefined }))
+                }}
+                className={fieldErrors.password ? "border-destructive focus-visible:ring-destructive" : "h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"}
               />
+              <FormMessage message={fieldErrors.password} type="error" />
             </div>
           </div>
 

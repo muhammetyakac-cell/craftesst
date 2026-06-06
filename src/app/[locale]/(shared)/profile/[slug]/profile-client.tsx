@@ -2,6 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -63,7 +64,7 @@ export default function ProfileClient({
       <div className="max-w-4xl mx-auto px-6 py-8">
         <Link 
           href={`/${locale}/jobs`} 
-          className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 mb-6 bg-transparent border-0 cursor-pointer transition-colors"
+          className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-muted-foreground mb-6 bg-transparent border-0 cursor-pointer transition-colors"
         >
           <ChevronLeft className="mr-1.5 h-4 w-4" /> Geri dön
         </Link>
@@ -165,17 +166,17 @@ export default function ProfileClient({
                 {/* Stats Overview */}
                 <div className="flex gap-6 border-l border-gray-100 dark:border-slate-800 pl-6 h-fit shrink-0">
                   <div className="text-center">
-                    <span className="text-gray-400 dark:text-slate-500 text-[10px] font-bold uppercase tracking-wider">Değerlendirme</span>
+                    <span className="text-muted-foreground dark:text-slate-500 text-[10px] font-bold uppercase tracking-wider">Değerlendirme</span>
                     <div className="flex items-center gap-1 font-bold text-amber-500 mt-1">
                       <Star className="h-4.5 w-4.5 fill-amber-500 text-amber-500" />
                       <span className="text-sm">{rating > 0 ? rating.toFixed(1) : '-.-'}</span>
-                      <span className="text-gray-400 dark:text-slate-500 text-[11px] font-medium">({reviews.length})</span>
+                      <span className="text-muted-foreground dark:text-slate-500 text-[11px] font-medium">({reviews.length})</span>
                     </div>
                   </div>
                   <div className="text-center">
-                    <span className="text-gray-400 dark:text-slate-500 text-[10px] font-bold uppercase tracking-wider">Konum</span>
+                    <span className="text-muted-foreground dark:text-slate-500 text-[10px] font-bold uppercase tracking-wider">Konum</span>
                     <div className="flex items-center gap-1 text-gray-700 dark:text-slate-350 font-bold mt-1 text-sm">
-                      <MapPin className="h-4 w-4 text-gray-400 dark:text-slate-500" />
+                      <MapPin className="h-4 w-4 text-muted-foreground dark:text-slate-500" />
                       <span>{pro.city}</span>
                     </div>
                   </div>
@@ -218,8 +219,8 @@ export default function ProfileClient({
                 </h2>
                 
                 {(!portfolioItems || portfolioItems.length === 0) ? (
-                  <div className="py-12 border border-dashed border-gray-150 dark:border-slate-800 rounded-2xl text-center text-gray-400 dark:text-slate-500 bg-gray-50/50 dark:bg-slate-900/20">
-                    <ImageIcon className="h-10 w-10 mx-auto text-gray-300 dark:text-slate-700 mb-2" />
+                  <div className="py-12 border border-dashed border-gray-150 dark:border-slate-800 rounded-2xl text-center text-muted-foreground dark:text-slate-500 bg-gray-50/50 dark:bg-slate-900/20">
+                    <ImageIcon className="h-10 w-10 mx-auto text-muted-foreground dark:text-slate-700 mb-2" />
                     <p className="text-xs">Usta henüz portfolyo görseli eklemedi.</p>
                   </div>
                 ) : (
@@ -232,9 +233,11 @@ export default function ProfileClient({
                         transition={{ type: "spring", stiffness: 350, damping: 25 }}
                         className="relative rounded-xl overflow-hidden border border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-900 group break-inside-avoid shadow-sm"
                       >
-                        <img 
+                        <Image 
                           src={item.image_url} 
                           alt={item.description || 'Referans görsel'} 
+                          width={400}
+                          height={300}
                           className="w-full object-cover h-auto max-h-72" 
                         />
                         
@@ -267,8 +270,8 @@ export default function ProfileClient({
                   <Star className="h-4 w-4 text-blue-600 dark:text-blue-400" /> Müşteri Yorumları ({reviews.length})
                 </h2>
                 {reviews.length === 0 ? (
-                  <div className="py-10 border border-dashed border-gray-150 dark:border-slate-800 rounded-2xl text-center text-gray-400 dark:text-slate-500 bg-gray-50/50 dark:bg-slate-900/20">
-                    <Star className="h-10 w-10 mx-auto text-gray-300 dark:text-slate-700 mb-2" />
+                  <div className="py-10 border border-dashed border-gray-150 dark:border-slate-800 rounded-2xl text-center text-muted-foreground dark:text-slate-500 bg-gray-50/50 dark:bg-slate-900/20">
+                    <Star className="h-10 w-10 mx-auto text-muted-foreground dark:text-slate-700 mb-2" />
                     <p className="text-xs">Henüz değerlendirme yapılmamış.</p>
                   </div>
                 ) : (
@@ -280,13 +283,13 @@ export default function ProfileClient({
                             <p className="font-bold text-gray-900 dark:text-white text-sm">
                               {(Array.isArray(rev.profiles) ? rev.profiles[0]?.full_name : rev.profiles?.full_name) || 'Gizli Müşteri'}
                             </p>
-                            <p className="text-[10px] text-gray-400 dark:text-slate-500">{new Date(rev.created_at).toLocaleDateString('tr-TR')}</p>
+                            <p className="text-[10px] text-muted-foreground dark:text-slate-500">{new Date(rev.created_at).toLocaleDateString('tr-TR')}</p>
                           </div>
                           <div className="flex gap-0.5">
                             {[1, 2, 3, 4, 5].map((s) => (
                               <Star 
                                 key={s} 
-                                className={`h-4.5 w-4.5 ${s <= rev.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-200 dark:text-slate-800'}`} 
+                                className={`h-4.5 w-4.5 ${s <= rev.rating ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground dark:text-slate-800'}`} 
                               />
                             ))}
                           </div>
@@ -313,7 +316,7 @@ export default function ProfileClient({
                   <ShieldCheck className="h-4.5 w-4.5 text-blue-600 dark:text-blue-400" /> Doğrulamalar
                 </h3>
                 
-                <ul className="space-y-3 text-xs font-semibold text-gray-600 dark:text-slate-400">
+                <ul className="space-y-3 text-xs font-semibold text-gray-600 dark:text-muted-foreground">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className={`h-5 w-5 ${pro.kbo_verified ? 'text-green-500' : 'text-gray-350 dark:text-slate-700'}`} />
                     <span>KBO / BTW Numarası {pro.kbo_verified ? 'Doğrulandı' : 'Doğrulanmamış'}</span>

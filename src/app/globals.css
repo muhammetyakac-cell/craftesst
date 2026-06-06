@@ -39,6 +39,13 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-neutral: var(--neutral);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -46,6 +53,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  --shadow-elev-xs: var(--shadow-xs);
+  --shadow-elev-sm: var(--shadow-sm);
+  --shadow-elev-md: var(--shadow-md);
+  --shadow-elev-lg: var(--shadow-lg);
+  --shadow-elev-xl: var(--shadow-xl);
 }
 
 :root {
@@ -60,15 +73,22 @@
   --secondary: #e6e4e1;
   --secondary-foreground: #2e2c2a;
   --muted: #edebe9;
-  --muted-foreground: #787674;
-  --accent: #c2533a;
+  --muted-foreground: #5b5957;
+  --accent: #ba4b33;
   --accent-foreground: #ffffff;
   --destructive: #c13b28;
+  --success: #2e7d6f;
+  --success-foreground: #ffffff;
+  --warning: #c87f2a;
+  --warning-foreground: #ffffff;
+  --info: #1b4a73;
+  --info-foreground: #ffffff;
+  --neutral: #5b5957;
   --border: #dbd9d6;
   --input: #dbd9d6;
   --ring: #1b4a73;
   --chart-1: #1b4a73;
-  --chart-2: #c2533a;
+  --chart-2: #ba4b33;
   --chart-3: #2e7d6f;
   --chart-4: #7c5cbf;
   --chart-5: #7a6b4a;
@@ -81,6 +101,55 @@
   --sidebar-accent-foreground: #2e2c2a;
   --sidebar-border: #dbd9d6;
   --sidebar-ring: #1b4a73;
+
+  /* Typography Scale */
+  --font-display-2xl: 4.5rem;
+  --font-display-xl: 3.75rem;
+  --font-display-lg: 3rem;
+  --font-display-md: 2.25rem;
+  --font-display-sm: 1.875rem;
+  --font-h1: 1.5rem;
+  --font-h2: 1.25rem;
+  --font-h3: 1.125rem;
+  --font-body-lg: 1.0625rem;
+  --font-body: 1rem;
+  --font-body-sm: 0.9375rem;
+  --font-caption: 0.8125rem;
+  --font-caption-sm: 0.75rem;
+
+  --leading-display: 1.1;
+  --leading-heading: 1.25;
+  --leading-body: 1.6;
+  --leading-caption: 1.4;
+
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.01em;
+  --tracking-body: 0;
+  --tracking-caption: 0.01em;
+
+  /* Elevation Scale */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.10), 0 8px 10px -6px rgb(0 0 0 / 0.04);
+
+  /* Motion Timing */
+  --duration-instant: 50ms;
+  --duration-fast: 150ms;
+  --duration-medium: 200ms;
+  --duration-slow: 300ms;
+  --duration-slower: 500ms;
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in-soft: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Spacing Semantic */
+  --space-inline: 0.5rem;
+  --space-component: 1rem;
+  --space-section: 3rem;
 }
 
 .dark {
@@ -98,7 +167,14 @@
   --muted-foreground: #a09e9b;
   --accent: #d47660;
   --accent-foreground: #0d0c0b;
-  --destructive: #d4503e;
+  --destructive: #e6604f;
+  --success: #4a9e8f;
+  --success-foreground: #0d0c0b;
+  --warning: #d99a3a;
+  --warning-foreground: #0d0c0b;
+  --info: #4a8ec7;
+  --info-foreground: #0d0c0b;
+  --neutral: #a09e9b;
   --border: rgba(255, 255, 255, 0.12);
   --input: rgba(255, 255, 255, 0.15);
   --ring: #4a8ec7;
@@ -115,6 +191,13 @@
   --sidebar-accent-foreground: #f5f3f1;
   --sidebar-border: rgba(255, 255, 255, 0.10);
   --sidebar-ring: #4a8ec7;
+
+  /* Dark Elevation Overrides */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.20);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.30), 0 1px 2px -1px rgb(0 0 0 / 0.20);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.40), 0 2px 4px -2px rgb(0 0 0 / 0.20);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.50), 0 4px 6px -4px rgb(0 0 0 / 0.30);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.60), 0 8px 10px -6px rgb(0 0 0 / 0.40);
 }
 
 @layer base {
@@ -126,6 +209,33 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .text-display-2xl { font-size: var(--font-display-2xl); line-height: var(--leading-display); letter-spacing: var(--tracking-display); font-weight: 800; }
+  .text-display-xl  { font-size: var(--font-display-xl);  line-height: var(--leading-display); letter-spacing: var(--tracking-display); font-weight: 800; }
+  .text-display-lg  { font-size: var(--font-display-lg);  line-height: var(--leading-display); letter-spacing: var(--tracking-display); font-weight: 700; }
+  .text-display-md  { font-size: var(--font-display-md);  line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); font-weight: 700; }
+  .text-display-sm  { font-size: var(--font-display-sm);  line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); font-weight: 600; }
+  .text-h1          { font-size: var(--font-h1);          line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); font-weight: 600; }
+  .text-h2          { font-size: var(--font-h2);          line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); font-weight: 600; }
+  .text-h3          { font-size: var(--font-h3);          line-height: var(--leading-heading); font-weight: 500; }
+  .text-body-lg     { font-size: var(--font-body-lg);     line-height: var(--leading-body); }
+  .text-body        { font-size: var(--font-body);        line-height: var(--leading-body); }
+  .text-body-sm     { font-size: var(--font-body-sm);     line-height: var(--leading-body); }
+  .text-caption     { font-size: var(--font-caption);     line-height: var(--leading-caption); letter-spacing: var(--tracking-caption); }
+  .text-caption-sm  { font-size: var(--font-caption-sm);  line-height: var(--leading-caption); letter-spacing: var(--tracking-caption); }
+
+  /* Focus Ring Utilities */
+  .focus-ring-on-card {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card;
+  }
+  .focus-ring-on-primary {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background focus-visible:ring-offset-2 focus-visible:ring-offset-primary;
+  }
+  .focus-ring-on-muted {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-muted;
   }
 }
 
@@ -210,5 +320,17 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ── Erişilebilirlik: Yüksek Kontrast ── */
+@media (prefers-contrast: more) {
+  :root {
+    --muted-foreground: #1c1b1a;
+    --border: #1c1b1a;
+  }
+  .dark {
+    --muted-foreground: #f5f3f1;
+    --border: #f5f3f1;
   }
 }

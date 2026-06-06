@@ -16,7 +16,7 @@ import {
   User
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { deleteReview } from '@/app/actions/admin'
+import { deleteReview } from '@/app/actions/admin/reviews'
 
 export default function ReviewsModerationPage({
   params,
@@ -83,7 +83,7 @@ export default function ReviewsModerationPage({
     return (
       <div className="flex flex-col items-center justify-center min-h-[300px]">
         <div className="animate-spin h-8 w-8 border-4 border-cyan-500 border-t-transparent rounded-full mb-3" />
-        <p className="text-gray-400 text-sm">Yorumlar yükleniyor...</p>
+        <p className="text-muted-foreground text-sm">Yorumlar yükleniyor...</p>
       </div>
     )
   }
@@ -96,7 +96,7 @@ export default function ReviewsModerationPage({
           <span>Yorum Moderasyonu</span>
           <MessageSquare className="h-6 w-6 text-cyan-500" />
         </h1>
-        <p className="text-gray-400 text-sm mt-1">Platform genelinde ustalar hakkında müşterilerce yapılan tüm yorumları denetleyin. Hakaret veya hile içeren spam yorumları kaldırın.</p>
+        <p className="text-muted-foreground text-sm mt-1">Platform genelinde ustalar hakkında müşterilerce yapılan tüm yorumları denetleyin. Hakaret veya hile içeren spam yorumları kaldırın.</p>
       </div>
 
       {/* Filter and Search Panel */}
@@ -131,7 +131,7 @@ export default function ReviewsModerationPage({
                   px-4 py-2 rounded-lg text-xs font-bold tracking-wide transition-all border-0 cursor-pointer whitespace-nowrap
                   ${ratingFilter === tab.id
                     ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-cyan-900/30'
-                    : 'text-gray-400 hover:text-white bg-transparent'
+                    : 'text-muted-foreground hover:text-white bg-transparent'
                   }
                 `}
               >
@@ -178,7 +178,7 @@ export default function ReviewsModerationPage({
                     "{rev.comment || 'Yorum yazılmamış, sadece puan verilmiş.'}"
                   </p>
 
-                  <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-gray-400 font-medium">
+                  <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground font-medium">
                     <span className="flex items-center gap-1">
                       <User className="h-3.5 w-3.5 text-gray-500" /> 
                       Müşteri: {rev.profiles?.full_name || 'Müşteri Silinmiş'} ({rev.profiles?.email})

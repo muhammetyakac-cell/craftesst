@@ -5,6 +5,7 @@ import { staggerContainerSlow, fadeInUp, fadeIn, scaleIn } from '@/lib/animation
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
+import { useTranslation } from '@/components/providers/I18nProvider';
 
 interface AnimatedHeroProps {
   locale: string;
@@ -27,6 +28,7 @@ export function AnimatedHero({
   proCount,
   jobCount,
 }: AnimatedHeroProps) {
+  const { t } = useTranslation();
   return (
     <section className="relative px-6 py-28 md:py-36 pb-36 md:pb-44 flex flex-col items-center justify-center text-center overflow-hidden bg-gray-900 text-white [clip-path:polygon(0_0,_100%_0,_100%_93%,_0_100%)]">
       <div 
@@ -59,7 +61,7 @@ export function AnimatedHero({
         {/* Alt yazı — üçüncü animasyon */}
         <motion.p
           variants={fadeIn}
-          className="text-lg md:text-xl text-gray-200 max-w-2xl mx-auto font-medium"
+          className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto font-medium"
         >
           {subtitle}
         </motion.p>
@@ -68,7 +70,7 @@ export function AnimatedHero({
         <motion.div variants={scaleIn} className="w-full max-w-xl mx-auto pt-4">
           <form action={`/${locale}/jobs/new`} method="GET" className="flex items-center bg-white p-2 rounded-2xl md:rounded-full shadow-2xl border border-gray-100 flex-col md:flex-row gap-2">
             <div className="flex-1 flex items-center gap-2.5 px-3 w-full">
-              <Search className="h-5 w-5 text-gray-400 shrink-0" aria-hidden="true" />
+              <Search className="h-5 w-5 text-muted-foreground shrink-0" aria-hidden="true" />
               <input 
                 type="text" 
                 name="query"
@@ -78,7 +80,7 @@ export function AnimatedHero({
                 required
               />
             </div>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 h-11 rounded-xl md:rounded-full w-full md:w-auto shadow-md">
+            <Button type="submit" aria-label={searchBtn} className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8 h-11 rounded-xl md:rounded-full w-full md:w-auto shadow-md">
               {searchBtn}
             </Button>
           </form>
@@ -87,19 +89,19 @@ export function AnimatedHero({
         {/* Canlı İstatistik Barı — beşinci animasyon */}
         <motion.div 
           variants={fadeIn} 
-          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 pt-6 text-xs md:text-sm text-gray-300 font-medium"
+          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 pt-6 text-xs md:text-sm text-muted-foreground font-medium"
         >
           <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/5 shadow-inner">
             <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-            <span><strong>{proCount}+</strong> {locale === 'tr' ? 'Onaylı Usta' : locale === 'fr' ? 'Artisans Vérifiés' : 'Geverifieerde Vakmannen'}</span>
+            <span><strong>{proCount}+</strong> {t('common.verifiedPro')}</span>
           </div>
           <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/5 shadow-inner">
             <span className="h-2 w-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]" />
-            <span><strong>{jobCount}+</strong> {locale === 'tr' ? 'İş Talebi' : locale === 'fr' ? 'Demandes de Travaux' : 'Klusaanvragen'}</span>
+            <span><strong>{jobCount}+</strong> {t('common.jobRequest')}</span>
           </div>
           <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/5 shadow-inner">
             <span className="text-amber-400">★</span>
-            <span><strong>4.9</strong> {locale === 'tr' ? 'Müşteri Puanı' : locale === 'fr' ? 'Évaluation Client' : 'Klantbeoordeling'}</span>
+            <span><strong>4.9</strong> {t('common.customerRating')}</span>
           </div>
         </motion.div>
       </motion.div>

@@ -154,7 +154,8 @@
     "signupCustomerQuote": "Yeni taşındığım evimin elektrik tesisatını yaptırmak için hemen bir uzman buldum.",
     "signupCustomerQuoteAuthor": "Müşteri Yorumu",
     "signupProQuote": "Kayıt olmak çok kolaydı, şimdi yüzlerce müşteriye doğrudan ulaşıyorum.",
-    "signupProQuoteAuthor": "Belçikalı Bir Usta"
+    "signupProQuoteAuthor": "Belçikalı Bir Usta",
+    "allRightsReserved": "Tüm hakları saklıdır."
   },
   "feed": {
     "title": "İş Talebi Akışı",
@@ -252,5 +253,217 @@
     "footerPopCategories": "Popüler Kategoriler",
     "footerCopyright": "© 2026 craftmatch.be — Belçika SRL/BV. Tüm hakları saklıdır.",
     "footerPowered": "Powered by craftmatch.be SRL"
+  },
+  "proposals": {
+    "title": "Tekliflerim & Açılan İşler",
+    "desc": "İletişim bilgilerini açtığınız ve teklif verdiğiniz ilanlar.",
+    "backToFeed": "İş Akışına Dön",
+    "emptyTitle": "Henüz teklifiniz yok",
+    "emptyDesc": "İş akışındaki ilanların detaylarını açarak müşterilere ilk teklifinizi gönderin.",
+    "browseFeed": "İş Akışını İncele",
+    "yourProposal": "SİZİN TEKLİFİNİZ",
+    "noMessage": "Teklif mesajı henüz yazılmadı. Detay sayfasından yazabilirsiniz.",
+    "customerInfo": "MÜŞTERİ BİLGİLERİ",
+    "nameNotSpecified": "İsim belirtilmemiş",
+    "viewDetails": "Detayı Gör & Düzenle",
+    "day": "gün",
+    "statusPending": "Bekliyor",
+    "statusAccepted": "Kabul Edildi",
+    "statusRejected": "Reddedildi",
+    "statusWithdrawn": "Çekildi",
+    "urgencyNormal": "Normal",
+    "urgencyUrgent": "Acil",
+    "urgencyEmergency": "Çok Acil",
+    "withdrawBtn": "Geri Çek",
+    "withdrawTitle": "Teklifi Geri Çek",
+    "withdrawConfirm": "Bu teklifi geri çekmek istediğine emin misin? İşlem geri alınamaz. İstersen daha sonra tekrar teklif gönderebilirsin.",
+    "cancel": "İptal",
+    "withdrawing": "Çekiliyor...",
+    "yesWithdraw": "Evet, Geri Çek"
+  },
+  "wallet": {
+    "title": "Token Satın Al",
+    "back": "Geri",
+    "popular": "Popüler",
+    "token": "token",
+    "perToken": "/token",
+    "buy": "Satın Al",
+    "transactionHistory": "İşlem Geçmişi",
+    "noTransactions": "Henüz işlem yok.",
+    "balanceAfter": "Bakiye",
+    "typePurchase": "Satın Alma",
+    "typeSpend": "Harcama",
+    "typeExpire": "Süresi Doldu",
+    "typeGift": "Hediye"
+  },
+  "profile": {
+    "title": "Profesyonel Profil",
+    "desc": "Profil bilgilerinizi ve portfolyonuzu güncelleyin.",
+    "accountInfo": "Hesap Bilgileri",
+    "fullName": "Ad Soyad",
+    "phone": "Telefon Numarası",
+    "phoneHint": "Ustalar teklif verdiklerinde sizinle bu numara üzerinden iletişime geçebilir.",
+    "email": "E-posta Adresi",
+    "emailHint": "E-posta adresi değiştirilemez.",
+    "save": "Değişiklikleri Kaydet",
+    "saving": "Kaydediliyor...",
+    "success": "Profiliniz başarıyla güncellendi!",
+    "loading": "Yükleniyor...",
+    "viewPublicProfile": "Herkese Açık Profili Gör",
+    "saved": "Değişiklikler kaydedildi.",
+    "generalInfo": "Genel Bilgiler",
+    "companyName": "Şirket / Marka Adı",
+    "city": "Şehir",
+    "postalCode": "Posta Kodu",
+    "bio": "Hakkımda / Bio",
+    "bioPlaceholder": "Müşterilerinize kendinizden ve tecrübelerinizden bahsedin...",
+    "portfolioTitle": "Portfolyo Yükle & Yönet",
+    "portfolioDesc": "Önceki işlerinize ait fotoğrafları ekleyin. Güven verir.",
+    "portfolioDelete": "Sil",
+    "portfolioDeleteConfirm": "Silmek istediğinize emin misiniz?",
+    "portfolioNew": "Yeni Portfolyo Ekle",
+    "portfolioDescLabel": "Açıklama (Örn: Komple Mutfak Yenileme)",
+    "portfolioDescPlaceholder": "Kısa açıklama...",
+    "portfolioBudgetLabel": "Bütçe (€) - Opsiyonel",
+    "portfolioBudgetPlaceholder": "Örn: 2500",
+    "portfolioUpload": "Fotoğraf Seç ve Yükle",
+    "portfolioUploadError": "Yükleme sırasında bir hata oluştu."
+  },
+  "portfolioPage": {
+    "backToSettings": "Ayarlara dön",
+    "title": "Portfolyo Galerisi",
+    "desc": "Müşterilere önceki çalışmalarınızı sergileyin.",
+    "newImage": "Yeni Görsel Ekle",
+    "descLabel": "Açıklama (Opsiyonel)",
+    "descPlaceholder": "Bu projede ne yaptınız?",
+    "imageLabel": "Fotoğraf Seçin",
+    "selectedFile": "Seçilen dosya:",
+    "uploading": "Yükleniyor...",
+    "addToPortfolio": "Portfolyoya Ekle",
+    "empty": "Henüz portfolyo görseli yüklemediniz.",
+    "added": "Görsel portfolyoya eklendi.",
+    "deleted": "Görsel silindi.",
+    "deleteConfirm": "Bu görseli silmek istediğinize emin misiniz?",
+    "deleteTitle": "Sil",
+    "uploadError": "Fotoğraf yüklenirken hata:",
+    "deleteError": "Silinirken hata:",
+    "onlyPro": "Sadece ustalar portfolyo yükleyebilir.",
+    "loading": "Portfolyo yükleniyor..."
+  },
+  "common": {
+    "all": "Tümü",
+    "normal": "Normal",
+    "urgent": "Acil",
+    "emergency": "Çok Acil",
+    "newest": "En Yeni",
+    "oldest": "En Eski",
+    "searchCity": "Şehir ara...",
+    "clear": "Temizle",
+    "demand": "Talep",
+    "verifiedPro": "Onaylı Usta",
+    "jobRequest": "İş Talebi",
+    "customerRating": "Müşteri Puanı",
+    "comingSoon": "Çok Yakında",
+    "otherCategory": "Diğer Kategori",
+    "accepted": "Kabul Edildi",
+    "applied": "Başvuruldu",
+    "noJobsFound": "Eşleşen iş bulunamadı",
+    "changeFilters": "Filtreleri değiştirerek daha fazla iş keşfedebilirsin.",
+    "jobsFound": "iş bulundu",
+    "skip_to_content": "İçeriğe atla",
+    "close": "Kapat"
+  },
+  "categoriesDesc": "Belçika'da bu hafta en çok talep gören ev işleri ve bakım hizmetleri.",
+  "howItWorksDesc": "craftmatch.be ile dilediğiniz ustayı bulmak işte bu kadar basit.",
+  "guaranteeBtn": "Detaylı Bilgi",
+  "settings": {
+    "portfolioGallery": "Referans Fotoğrafları / Portfolyo Galeri",
+    "portfolioMovedTitle": "Portfolyo Yönetimi Taşındı",
+    "portfolioMovedDesc": "Artık çalışmalarınızı daha detaylı (açıklamalı) bir şekilde yükleyebilir ve yönetebilirsiniz.",
+    "verificationVault": "Belge Doğrulama Merkezi (Verification Vault)",
+    "verificationDesc": "Güvenilir usta rozeti almak için ticari belgelerinizi veya kimliğinizi yükleyin. Yüklediğiniz belgeler tamamen gizli tutulur ve yalnızca yöneticiler tarafından görülebilir.",
+    "docIdentity": "Kimlik / Pasaport",
+    "docInsurance": "Sigorta Poliçesi",
+    "docOther": "Belgesi",
+    "statusPending": "İnceleniyor",
+    "statusApproved": "Onaylandı",
+    "statusRejected": "Reddedildi",
+    "docUploaded": "Belge sisteme yüklendi.",
+    "uploadNewDoc": "Yeni Dosya Yükle",
+    "uploading": "Yükleniyor...",
+    "chooseAndUpload": "Dosya Seç ve Yükle",
+    "saveChanges": "Değişiklikleri Kaydet"
+  },
+  "search": {
+    "redirecting": "Yönlendiriliyorsunuz, lütfen bekleyin...",
+    "loading": "Yükleniyor..."
+  },
+  "chat": {
+    "chatOpen": "Sohbet Açık",
+    "loadingMessages": "Mesajlar yükleniyor...",
+    "noMessages": "Henüz mesaj yok.",
+    "startChat": "Sohbete başlamak için aşağıdan mesaj gönderin."
+  },
+  "notifications": {
+    "markAllRead": "Tümünü Okundu İşaretle",
+    "noUnread": "Okunmamış bildiriminiz yok.",
+    "markAsRead": "Okundu olarak işaretle"
+  },
+  "theme": {
+    "toggle": "Temayı Değiştir"
+  },
+  "security": {
+    "badge": "GÜVENLİ",
+    "title": "Sadece Resmi ve Doğrulanmış Ustalar",
+    "desc": "Ev veya iş yerinize kimi kabul ettiğinizi bilmek en büyük hakkınız. CraftMatch üzerindeki tüm ustalar, Belçika resmî kayıt sisteminden (KBO) ve vergi numarasından (BTW) kontrol edilerek onaylanır. Rastgele kayıt olan kimse teklif veremez.",
+    "check1": "Resmi Şirket Kaydı (KBO) Kontrolü",
+    "check2": "Aktif Vergi Numarası (BTW) Doğrulaması",
+    "check3": "Gerçek Müşteri Yorumları ve Şeffaf Puanlama",
+    "secureService": "Güvenli Hizmet",
+    "secureServiceDesc": "Her adımda güvendesiniz.",
+    "happyCustomer": "Mutlu Müşteri"
+  },
+  "testimonials": {
+    "title": "Müşterilerimiz Ne Diyor?",
+    "desc": "CraftMatch ile ustasını bulan binlerce mutlu müşteriden sadece birkaçı.",
+    "review1": "\"Mutfak yenileme işim için 3 farklı teklif aldım. Gelen usta hem tam zamanında işi bitirdi hem de çok temiz çalıştı. Kesinlikle tavsiye ederim.\"",
+    "review2": "\"Acil su tesisatı sorunu için akşam vakti ilan açtım. Sadece 15 dakika içinde onaylı bir usta dönüş yaptı. Çok hızlı ve güvenilir bir sistem.\"",
+    "review3": "\"KBO ve BTW numaralarının kontrol ediliyor olması bana çok güven verdi. Eve gelen ustaların resmi kayıtlı olduğunu bilmek harika.\""
+  },
+  "errors": {
+    "invalidCredentials": "E-posta adresi veya şifre hatalı.",
+    "emailAlreadyInUse": "Bu e-posta adresi zaten kullanımda.",
+    "passwordTooShort": "Şifre en az 6 karakter olmalıdır.",
+    "invalidEmail": "Lütfen geçerli bir e-posta adresi girin.",
+    "requiredField": "Bu alan zorunludur.",
+    "successRegistration": "Başarıyla kayıt olundu! Yönlendiriliyorsunuz..."
+  },
+  "empty": {
+    "customerJobs": {
+      "title": "Henüz iş talebi yok.",
+      "desc": "Henüz bir iş talebi oluşturmadınız. Ustalardan teklif almak için hemen bir tane oluşturun.",
+      "action": "İş Talebi Oluştur"
+    },
+    "jobProposals": {
+      "title": "Henüz teklif yok.",
+      "desc": "Bu iş için henüz hiçbir usta teklif vermedi. Teklif geldiğinde size haber vereceğiz."
+    },
+    "proFeed": {
+      "title": "İş bulunamadı.",
+      "desc": "Şu anda kriterlerinize uygun açık bir iş bulunmuyor. Filtrelerinizi değiştirmeyi deneyin veya daha sonra tekrar kontrol edin.",
+      "action": "Filtreleri Temizle"
+    },
+    "proProposals": {
+      "title": "Gönderilmiş teklif yok.",
+      "desc": "Henüz müşterilere hiç teklif göndermediniz. Fırsatları bulmak için iş akışına göz atın.",
+      "action": "İşlere Göz At"
+    }
+  },
+  "a11y": {
+    "menu": "Men�"
+  },
+  "admin": {
+    "otherMenus": "Di�er Men�ler",
+    "otherMenusDesc": "Admin paneline ait di�er sayfalara eri�in."
   }
 }

@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { createClient } from '@/lib/supabase/client'
-import { getTranslator } from '@/lib/i18n'
+import { useTranslation } from '@/components/providers/I18nProvider'
 import { AuthSplitLayout } from '@/components/layout/AuthSplitLayout'
-import { AlertCircle, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { staggerContainer, fadeInUp, buttonPress } from '@/lib/animation'
+import { FormMessage } from '@/components/ui/form-message'
 
 export default function ProfessionalLoginPage({
   params,
@@ -23,15 +24,41 @@ export default function ProfessionalLoginPage({
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const [shake, setShake] = useState(false)
   const router = useRouter()
   const supabase = createClient()
-  const t = getTranslator(locale)
+  const { t } = useTranslation()
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
+    setFieldErrors({})
+
+    let hasErrors = false
+    const newFieldErrors: { email?: string; password?: string } = {}
+
+    if (!email) {
+      newFieldErrors.email = t('errors.requiredField')
+      hasErrors = true
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      newFieldErrors.email = t('errors.invalidEmail')
+      hasErrors = true
+    }
+
+    if (!password) {
+      newFieldErrors.password = t('errors.requiredField')
+      hasErrors = true
+    }
+
+    if (hasErrors) {
+      setFieldErrors(newFieldErrors)
+      setShake(true)
+      setTimeout(() => setShake(false), 500)
+      setLoading(false)
+      return
+    }
 
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email,
@@ -39,7 +66,11 @@ export default function ProfessionalLoginPage({
     })
 
     if (signInError) {
-      setError(signInError.message)
+      if (signInError.message.includes('Invalid login credentials')) {
+        setError(t('errors.invalidCredentials'))
+      } else {
+        setError(signInError.message)
+      }
       setShake(true)
       setTimeout(() => setShake(false), 500)
       setLoading(false)
@@ -102,12 +133,7 @@ export default function ProfessionalLoginPage({
           onSubmit={handleLogin} 
           className={`space-y-5 ${shake ? 'animate-shake' : ''}`}
         >
-          {error && (
-            <div className="flex items-start gap-3 p-4 text-sm text-destructive bg-destructive/10 rounded-xl border border-destructive/20">
-              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
-              <p>{error}</p>
-            </div>
-          )}
+          {error && <FormMessage message={error} type="error" />}
 
           <div className="space-y-4">
             <div className="space-y-2">
@@ -117,10 +143,13 @@ export default function ProfessionalLoginPage({
                 type="email"
                 placeholder={t('auth.proEmailPlaceholder')}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  if (fieldErrors.email) setFieldErrors(prev => ({ ...prev, email: undefined }))
+                }}
+                className={fieldErrors.email ? "border-destructive focus-visible:ring-destructive" : "h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"}
               />
+              <FormMessage message={fieldErrors.email} type="error" />
             </div>
             
             <div className="space-y-2">
@@ -134,10 +163,13 @@ export default function ProfessionalLoginPage({
                 id="password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: undefined }))
+                }}
+                className={fieldErrors.password ? "border-destructive focus-visible:ring-destructive" : "h-12 px-4 rounded-xl bg-muted/50 border-transparent focus-visible:bg-transparent focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"}
               />
+              <FormMessage message={fieldErrors.password} type="error" />
             </div>
           </div>
 

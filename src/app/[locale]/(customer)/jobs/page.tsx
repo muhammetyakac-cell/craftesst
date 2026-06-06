@@ -6,7 +6,22 @@ import { Badge } from "@/components/ui/badge"
 import { Wrench, Plus, Clock, MapPin } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { getTranslator } from '@/lib/i18n'
+import { EmptyState } from '@/components/ui/empty-state'
+import type { Metadata } from 'next'
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslator(locale)
+
+  return {
+    title: t('jobs.title') + ' | CraftMatch',
+    description: t('jobs.desc'),
+  }
+}
 export default async function JobsPage({
   params,
 }: {
@@ -14,7 +29,7 @@ export default async function JobsPage({
 }) {
   const { locale } = await params
   const supabase = await createClient()
-  const t = getTranslator(locale)
+  const t = await getTranslator(locale)
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect(`/${locale}/login`)
@@ -35,18 +50,18 @@ export default async function JobsPage({
   }
 
   return (
-    <div className="flex-1 bg-gray-50">
+    <div className="flex-1 bg-gray-50 dark:bg-slate-900 min-h-screen">
 
 
       {/* Content */}
       <div className="max-w-4xl mx-auto px-6 py-8">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('jobs.title')}</h1>
-            <p className="text-gray-500 mt-1">{t('jobs.desc')}</p>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t('jobs.title')}</h1>
+            <p className="text-gray-500 dark:text-muted-foreground mt-1">{t('jobs.desc')}</p>
           </div>
           <Link href={`/${locale}/jobs/new`}>
-            <Button className="bg-blue-600 hover:bg-blue-700 rounded-full">
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white rounded-full">
               <Plus className="mr-2 h-4 w-4" /> {t('jobs.newJob')}
             </Button>
           </Link>
@@ -54,39 +69,34 @@ export default async function JobsPage({
 
         {/* Job listesi */}
         {(!jobs || jobs.length === 0) ? (
-          <Card className="border-dashed border-2 border-gray-200">
-            <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="h-16 w-16 rounded-full bg-blue-50 flex items-center justify-center mb-4">
-                <Wrench className="h-8 w-8 text-blue-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">{t('jobs.noJobsTitle')}</h3>
-              <p className="text-gray-400 mb-6 max-w-sm">{t('jobs.noJobsDesc')}</p>
-              <Link href={`/${locale}/jobs/new`}>
-                <Button className="bg-blue-600 hover:bg-blue-700 rounded-full">
-                  <Plus className="mr-2 h-4 w-4" /> {t('jobs.createFirst')}
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
+          <div className="py-8">
+            <EmptyState
+              imageSrc="/images/empty_jobs.png"
+              title={t('empty.customerJobs.title')}
+              description={t('empty.customerJobs.desc')}
+              actionLabel={t('empty.customerJobs.action')}
+              actionHref={`/${locale}/jobs/new`}
+            />
+          </div>
         ) : (
           <div className="space-y-4">
             {jobs.map((job: any) => (
               <Link key={job.id} href={`/${locale}/jobs/${job.id}`}>
-                <Card className="hover:shadow-md transition-shadow cursor-pointer border-gray-100">
+                <Card className="hover:shadow-md transition-shadow cursor-pointer border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-950">
                   <CardContent className="flex items-center justify-between py-5">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 mb-1">
-                        <h3 className="font-semibold text-gray-900 truncate">{job.title}</h3>
-                        <Badge className={statusColors[job.status] || 'bg-gray-100'} variant="secondary">
+                      <div className="flex items-center gap-3 mb-1.5">
+                        <h3 className="font-semibold text-gray-900 dark:text-white truncate">{job.title}</h3>
+                        <Badge className={statusColors[job.status] || 'bg-gray-100 dark:bg-slate-800 dark:text-muted-foreground'} variant="secondary">
                           {job.status}
                         </Badge>
                       </div>
-                      <div className="flex items-center gap-4 text-sm text-gray-400">
-                        <span className="flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5" /> {job.city} {job.postal_code}
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500 dark:text-muted-foreground">
+                        <span className="flex items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5 text-muted-foreground" /> {job.city} {job.postal_code}
                         </span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" /> {new Date(job.created_at).toLocaleDateString(locale === 'tr' ? 'tr-TR' : locale === 'fr' ? 'fr-FR' : 'nl-NL')}
+                        <span className="flex items-center gap-1.5">
+                          <Clock className="h-3.5 w-3.5 text-muted-foreground" /> {new Date(job.created_at).toLocaleDateString(locale)}
                         </span>
                       </div>
                     </div>

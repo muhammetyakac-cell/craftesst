@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { logger } from '@/lib/logger'
 
 export async function completeJobAndLeaveReview({
   jobId,
@@ -14,10 +15,11 @@ export async function completeJobAndLeaveReview({
   rating: number
   comment: string
 }) {
-  const supabase = await createClient()
+  try {
+    const supabase = await createClient()
 
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('UNAUTHORIZED')
+  if (!user) return { error: 'UNAUTHORIZED' }
 
   // Verify the job request belongs to the current user (customer) and is IN_PROGRESS
   const { data: job } = await supabase
@@ -40,7 +42,10 @@ export async function completeJobAndLeaveReview({
     .update({ status: 'COMPLETED' })
     .eq('id', jobId)
 
-  if (jobError) return { error: 'FAILED_TO_COMPLETE_JOB: ' + jobError.message }
+  if (jobError) {
+    logger.error(jobError, { extra: { message: 'Failed to complete job', jobId } })
+    return { error: 'FAILED_TO_COMPLETE_JOB' }
+  }
 
   // 2. Call the postgres RPC function submit_review_and_update_stats to insert review and update professional avg_rating atomically
   const { error: reviewError } = await supabase.rpc('submit_review_and_update_stats', {
@@ -52,9 +57,15 @@ export async function completeJobAndLeaveReview({
   })
 
   if (reviewError) {
-    return { error: 'FAILED_TO_SUBMIT_REVIEW: ' + reviewError.message }
+    logger.error(reviewError, { extra: { message: 'Failed to submit review', jobId, professionalId } })
+    return { error: 'FAILED_TO_SUBMIT_REVIEW' }
   }
 
   revalidatePath(`/jobs/${jobId}`)
   return { success: true }
+  } catch (err: unknown) {
+    const e = err as Error
+    logger.error(e, { extra: { message: 'Unexpected error in completeJobAndLeaveReview', jobId } })
+    return { error: 'INTERNAL_ERROR' }
+  }
 }

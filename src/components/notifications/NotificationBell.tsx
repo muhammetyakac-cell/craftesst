@@ -6,8 +6,10 @@ import { Bell, Check, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getUnreadNotifications, markNotificationAsRead, markAllAsRead } from '@/app/actions/notifications';
 import Link from 'next/link';
+import { useTranslation } from '@/components/providers/I18nProvider'
 
 export function NotificationBell({ userId }: { userId: string }) {
+  const { t } = useTranslation()
   const [notifications, setNotifications] = useState<any[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const supabase = createClient();
@@ -78,48 +80,51 @@ export function NotificationBell({ userId }: { userId: string }) {
         size="icon" 
         onClick={() => setIsOpen(!isOpen)}
         className="relative"
+        aria-label={t('notifications.title') || 'Bildirimler'}
       >
-        <Bell className="h-5 w-5 text-gray-600" />
+        <Bell className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 h-2.5 w-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+          <span className="absolute top-1 right-1 h-2.5 w-2.5 bg-destructive rounded-full border-2 border-background">
+            <span className="sr-only" aria-live="polite">{unreadCount} okunmamış bildirim</span>
+          </span>
         )}
       </Button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden">
-          <div className="p-3 border-b border-gray-50 flex items-center justify-between bg-gray-50/50">
-            <h3 className="font-bold text-sm text-gray-900">Bildirimler</h3>
+        <div className="absolute right-0 mt-2 w-80 bg-popover rounded-xl shadow-elev-xl border border-border z-50 overflow-hidden text-popover-foreground">
+          <div className="p-3 border-b border-border flex items-center justify-between bg-muted/30">
+            <h3 className="font-bold text-sm text-foreground">Bildirimler</h3>
             {unreadCount > 0 && (
               <button 
                 onClick={handleMarkAllAsRead}
-                className="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1"
+                className="text-xs text-primary hover:text-primary/80 font-semibold flex items-center gap-1"
               >
-                <Check className="h-3 w-3" /> Tümünü Okundu İşaretle
+                <Check className="h-3 w-3" /> {t('notifications.markAllRead')}
               </button>
             )}
           </div>
           
           <div className="max-h-80 overflow-y-auto">
             {unreadCount === 0 ? (
-              <div className="p-6 text-center text-sm text-gray-500">
-                <Bell className="h-8 w-8 mx-auto text-gray-300 mb-2" />
-                Okunmamış bildiriminiz yok.
+              <div className="p-6 text-center text-sm text-muted-foreground">
+                <Bell className="h-8 w-8 mx-auto text-muted-foreground/30 mb-2" />
+                {t('notifications.noUnread')}
               </div>
             ) : (
-              <div className="divide-y divide-gray-50">
+              <div className="divide-y divide-border/50">
                 {notifications.map((notif) => {
                   const content = (
-                    <div className="p-3 hover:bg-blue-50/50 transition-colors flex items-start gap-3 group relative cursor-pointer">
-                      <div className="h-2 w-2 mt-2 rounded-full bg-blue-500 shrink-0"></div>
+                    <div className="p-3 hover:bg-primary/5 transition-colors flex items-start gap-3 group relative cursor-pointer">
+                      <div className="h-2 w-2 mt-2 rounded-full bg-primary shrink-0"></div>
                       <div className="flex-1 min-w-0 pr-6">
-                        <p className="text-sm font-bold text-gray-900 truncate">{notif.title}</p>
-                        <p className="text-xs text-gray-600 mt-0.5 line-clamp-2">{notif.body}</p>
-                        <p className="text-[10px] text-gray-400 mt-1">{new Date(notif.created_at).toLocaleString('tr-TR')}</p>
+                        <p className="text-sm font-bold text-foreground truncate">{notif.title}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{notif.body}</p>
+                        <p className="text-[10px] text-muted-foreground/70 mt-1">{new Date(notif.created_at).toLocaleString('tr-TR')}</p>
                       </div>
                       <button 
                         onClick={(e) => handleMarkAsRead(notif.id, e)}
-                        className="absolute right-2 top-2 p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md opacity-0 group-hover:opacity-100 transition-all"
-                        title="Okundu olarak işaretle"
+                        className="absolute right-2 top-2 p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md opacity-0 group-hover:opacity-100 transition-all duration-fast"
+                        title={t("notifications.markAsRead")}
                       >
                         <Check className="h-4 w-4" />
                       </button>

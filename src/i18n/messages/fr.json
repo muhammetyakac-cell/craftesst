@@ -154,7 +154,8 @@
     "signupCustomerQuote": "J'ai tout de suite trouvé un expert pour faire l'installation électrique de ma nouvelle maison.",
     "signupCustomerQuoteAuthor": "Avis Client",
     "signupProQuote": "L'inscription a été très simple, maintenant je touche directement des centaines de clients.",
-    "signupProQuoteAuthor": "Un Artisan Belge"
+    "signupProQuoteAuthor": "Un Artisan Belge",
+    "allRightsReserved": "Tous droits réservés."
   },
   "feed": {
     "title": "Flux de Demandes",
@@ -252,5 +253,217 @@
     "footerPopCategories": "Catégories Populaires",
     "footerCopyright": "© 2026 craftmatch.be — Belgique SRL/BV. Tous droits réservés.",
     "footerPowered": "Propulsé par craftmatch.be SRL"
+  },
+  "proposals": {
+    "title": "Mes Offres",
+    "desc": "Travaux pour lesquels vous avez débloqué les coordonnées et soumis des offres.",
+    "backToFeed": "Retour au Flux de Travail",
+    "emptyTitle": "Pas encore d'offres",
+    "emptyDesc": "Parcourez le flux, débloquez les détails des travaux et soumettez votre première offre.",
+    "browseFeed": "Voir le Flux",
+    "yourProposal": "VOTRE OFFRE",
+    "noMessage": "Pas encore de message. Rédigez-en un depuis la page de détail.",
+    "customerInfo": "INFOS CLIENT",
+    "nameNotSpecified": "Nom non spécifié",
+    "viewDetails": "Voir & Modifier",
+    "day": "jour",
+    "statusPending": "En attente",
+    "statusAccepted": "Accepté",
+    "statusRejected": "Refusé",
+    "statusWithdrawn": "Retiré",
+    "urgencyNormal": "Normal",
+    "urgencyUrgent": "Urgent",
+    "urgencyEmergency": "Urgence",
+    "withdrawBtn": "Retirer",
+    "withdrawTitle": "Retirer la proposition",
+    "withdrawConfirm": "Êtes-vous sûr de vouloir retirer cette proposition ? Cette action est irréversible. Vous pourrez envoyer une autre proposition plus tard.",
+    "cancel": "Annuler",
+    "withdrawing": "Retrait...",
+    "yesWithdraw": "Oui, retirer"
+  },
+  "wallet": {
+    "title": "Acheter des Jetons",
+    "back": "Retour",
+    "popular": "Populaire",
+    "token": "jeton",
+    "perToken": "/jeton",
+    "buy": "Acheter",
+    "transactionHistory": "Historique des Transactions",
+    "noTransactions": "Aucune transaction pour le moment.",
+    "balanceAfter": "Solde",
+    "typePurchase": "Achat",
+    "typeSpend": "Dépense",
+    "typeExpire": "Expiré",
+    "typeGift": "Cadeau"
+  },
+  "profile": {
+    "title": "Profil Professionnel",
+    "desc": "Mettez à jour votre profil et votre portfolio.",
+    "accountInfo": "Informations du Compte",
+    "fullName": "Nom Complet",
+    "phone": "Numéro de Téléphone",
+    "phoneHint": "Les professionnels peuvent vous contacter via ce numéro lorsqu'ils soumettent une proposition.",
+    "email": "Adresse E-mail",
+    "emailHint": "L'adresse e-mail ne peut pas être modifiée.",
+    "save": "Enregistrer les Modifications",
+    "saving": "Enregistrement...",
+    "success": "Votre profil a été mis à jour avec succès !",
+    "loading": "Chargement...",
+    "viewPublicProfile": "Voir le Profil Public",
+    "saved": "Modifications enregistrées.",
+    "generalInfo": "Infos Générales",
+    "companyName": "Nom de l'entreprise / Marque",
+    "city": "Ville",
+    "postalCode": "Code Postal",
+    "bio": "À Propos / Bio",
+    "bioPlaceholder": "Parlez de vous et de votre expérience aux clients...",
+    "portfolioTitle": "Télécharger & Gérer le Portfolio",
+    "portfolioDesc": "Ajoutez des photos de votre travail précédent. Cela inspire confiance.",
+    "portfolioDelete": "Supprimer",
+    "portfolioDeleteConfirm": "Êtes-vous sûr de vouloir supprimer?",
+    "portfolioNew": "Ajouter un Nouveau Portfolio",
+    "portfolioDescLabel": "Description (ex: Rénovation complète de cuisine)",
+    "portfolioDescPlaceholder": "Courte description...",
+    "portfolioBudgetLabel": "Budget (€) - Optionnel",
+    "portfolioBudgetPlaceholder": "ex: 2500",
+    "portfolioUpload": "Sélectionner et Télécharger la Photo",
+    "portfolioUploadError": "Une erreur s'est produite lors du téléchargement."
+  },
+  "portfolioPage": {
+    "backToSettings": "Retour aux Paramètres",
+    "title": "Galerie du Portfolio",
+    "desc": "Montrez vos travaux antérieurs aux clients.",
+    "newImage": "Ajouter une Nouvelle Image",
+    "descLabel": "Description (Optionnelle)",
+    "descPlaceholder": "Qu'avez-vous fait sur ce projet ?",
+    "imageLabel": "Sélectionner une Photo",
+    "selectedFile": "Fichier sélectionné :",
+    "uploading": "Téléchargement...",
+    "addToPortfolio": "Ajouter au Portfolio",
+    "empty": "Vous n'avez encore téléchargé aucune image de portfolio.",
+    "added": "Image ajoutée au portfolio.",
+    "deleted": "Image supprimée.",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cette image ?",
+    "deleteTitle": "Supprimer",
+    "uploadError": "Erreur lors du téléchargement de la photo :",
+    "deleteError": "Erreur lors de la suppression :",
+    "onlyPro": "Seuls les professionnels peuvent télécharger des portfolios.",
+    "loading": "Chargement du portfolio..."
+  },
+  "common": {
+    "all": "Tous",
+    "normal": "Normal",
+    "urgent": "Urgent",
+    "emergency": "Urgence",
+    "newest": "Plus récent",
+    "oldest": "Plus ancien",
+    "searchCity": "Chercher ville...",
+    "clear": "Effacer",
+    "demand": "Demande",
+    "verifiedPro": "Artisans Vérifiés",
+    "jobRequest": "Demandes",
+    "customerRating": "Évaluation",
+    "comingSoon": "Bientôt disponible",
+    "otherCategory": "Autre catégorie",
+    "accepted": "Accepté",
+    "applied": "Postulé",
+    "noJobsFound": "Aucun emploi trouvé",
+    "changeFilters": "Modifie les filtres pour découvrir plus d'emplois.",
+    "jobsFound": "emplois trouvés",
+    "skip_to_content": "Passer au contenu",
+    "close": "Fermer"
+  },
+  "categoriesDesc": "Les services de réparation et d'entretien les plus demandés en Belgique cette semaine.",
+  "howItWorksDesc": "Trouver le professionnel qu'il vous faut est aussi simple avec craftmatch.be.",
+  "guaranteeBtn": "Plus de détails",
+  "settings": {
+    "portfolioGallery": "Photos de référence / Galerie de portfolio",
+    "portfolioMovedTitle": "Gestion du portfolio déplacée",
+    "portfolioMovedDesc": "Vous pouvez désormais télécharger et gérer votre travail de manière plus détaillée (avec descriptions).",
+    "verificationVault": "Centre de vérification des documents",
+    "verificationDesc": "Téléchargez vos documents commerciaux ou votre pièce d'identité pour obtenir un badge de professionnel de confiance. Les documents téléchargés sont strictement confidentiels.",
+    "docIdentity": "Carte d'identité / Passeport",
+    "docInsurance": "Police d'assurance",
+    "docOther": "Document",
+    "statusPending": "En attente",
+    "statusApproved": "Approuvé",
+    "statusRejected": "Rejeté",
+    "docUploaded": "Document téléchargé dans le système.",
+    "uploadNewDoc": "Télécharger un nouveau fichier",
+    "uploading": "Téléchargement...",
+    "chooseAndUpload": "Choisir et télécharger le fichier",
+    "saveChanges": "Enregistrer les modifications"
+  },
+  "search": {
+    "redirecting": "Redirection en cours, veuillez patienter...",
+    "loading": "Chargement..."
+  },
+  "chat": {
+    "chatOpen": "Chat ouvert",
+    "loadingMessages": "Chargement des messages...",
+    "noMessages": "Aucun message pour le moment.",
+    "startChat": "Envoyez un message ci-dessous pour démarrer le chat."
+  },
+  "notifications": {
+    "markAllRead": "Tout marquer comme lu",
+    "noUnread": "Aucune notification non lue.",
+    "markAsRead": "Marquer comme lu"
+  },
+  "theme": {
+    "toggle": "Changer de thème"
+  },
+  "security": {
+    "badge": "SÉCURISÉ",
+    "title": "Uniquement des Professionnels Officiels et Vérifiés",
+    "desc": "Savoir qui vous laissez entrer chez vous ou sur votre lieu de travail est votre droit le plus grand. Tous les professionnels sur CraftMatch sont vérifiés et approuvés via le système officiel d'enregistrement belge (BCE) et le numéro de TVA. Aucune personne inscrite au hasard ne peut faire une offre.",
+    "check1": "Contrôle d'enregistrement officiel d'entreprise (BCE)",
+    "check2": "Vérification du Numéro de TVA Actif",
+    "check3": "Vrais Avis Clients et Évaluation Transparente",
+    "secureService": "Service Sécurisé",
+    "secureServiceDesc": "Vous êtes en sécurité à chaque étape.",
+    "happyCustomer": "Client Heureux"
+  },
+  "testimonials": {
+    "title": "Que Disent Nos Clients ?",
+    "desc": "Quelques-uns des milliers de clients satisfaits qui ont trouvé leur professionnel avec CraftMatch.",
+    "review1": "\"J'ai reçu 3 offres différentes pour la rénovation de ma cuisine. Le professionnel qui est venu a terminé le travail à temps et a travaillé très proprement. Je recommande vivement.\"",
+    "review2": "\"J'ai ouvert une demande le soir pour un problème urgent de plomberie. Un professionnel approuvé a répondu en seulement 15 minutes. Système très rapide et fiable.\"",
+    "review3": "\"Savoir que les numéros BCE et TVA sont vérifiés m'a donné beaucoup de confiance. C'est super de savoir que les professionnels qui viennent à la maison sont officiellement enregistrés.\""
+  },
+  "errors": {
+    "invalidCredentials": "L'adresse e-mail ou le mot de passe est incorrect.",
+    "emailAlreadyInUse": "Cette adresse e-mail est déjà utilisée.",
+    "passwordTooShort": "Le mot de passe doit comporter au moins 6 caractères.",
+    "invalidEmail": "Veuillez entrer une adresse e-mail valide.",
+    "requiredField": "Ce champ est obligatoire.",
+    "successRegistration": "Inscription réussie ! Redirection..."
+  },
+  "empty": {
+    "customerJobs": {
+      "title": "Pas encore de demandes de travaux.",
+      "desc": "Vous n'avez pas encore créé de demande de travaux. Créez-en une maintenant pour obtenir des offres de professionnels.",
+      "action": "Créer une demande de travaux"
+    },
+    "jobProposals": {
+      "title": "Pas encore de propositions.",
+      "desc": "Les professionnels n'ont pas encore soumis de propositions pour ce travail. Nous vous informerons lorsqu'ils le feront."
+    },
+    "proFeed": {
+      "title": "Aucun travail trouvé.",
+      "desc": "Il n'y a actuellement aucun travail ouvert correspondant à vos critères. Essayez de modifier vos filtres ou revenez plus tard.",
+      "action": "Effacer les filtres"
+    },
+    "proProposals": {
+      "title": "Aucune proposition envoyée.",
+      "desc": "Vous n'avez pas encore envoyé de propositions à des clients. Parcourez le flux de travaux pour trouver des opportunités.",
+      "action": "Parcourir les travaux"
+    }
+  },
+  "a11y": {
+    "menu": "Menu"
+  },
+  "admin": {
+    "otherMenus": "Autres menus",
+    "otherMenusDesc": "Acc�der � d'autres pages d'administration."
   }
 }

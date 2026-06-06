@@ -20,7 +20,8 @@ import {
   MessageSquare
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { makeAdmin } from '@/app/actions/admin'
+import { makeAdmin } from '@/app/actions/admin/users'
+import { BottomNav } from '@/components/layout/BottomNav'
 
 export default function AdminLayout({
   children,
@@ -83,7 +84,7 @@ export default function AdminLayout({
       <div className="flex items-center justify-center bg-gray-950 min-h-screen">
         <div className="flex flex-col items-center gap-3">
           <div className="animate-spin h-10 w-10 border-4 border-cyan-500 border-t-transparent rounded-full shadow-lg shadow-cyan-500/25" />
-          <span className="text-gray-400 font-semibold tracking-wider text-sm">Yükleniyor...</span>
+          <span className="text-muted-foreground font-semibold tracking-wider text-sm">Yükleniyor...</span>
         </div>
       </div>
     )
@@ -99,7 +100,7 @@ export default function AdminLayout({
             </div>
             <div className="space-y-2">
               <h2 className="text-2xl font-extrabold text-white tracking-tight">Admin Yetkisi Gerekli</h2>
-              <p className="text-gray-400 text-sm max-w-xs mx-auto">Bu yönetim paneline erişmek için admin rolüne sahip olmalısınız.</p>
+              <p className="text-muted-foreground text-sm max-w-xs mx-auto">Bu yönetim paneline erişmek için admin rolüne sahip olmalısınız.</p>
             </div>
             <Button
               className="w-full h-11 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white font-bold rounded-xl shadow-lg shadow-cyan-500/25 border-0"
@@ -134,7 +135,7 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 flex flex-col md:flex-row text-gray-100">
+    <div className="min-h-screen bg-gray-950 flex flex-col md:flex-row text-gray-100 pb-16 sm:pb-0">
       {/* Mobile Header */}
       <div className="md:hidden flex items-center justify-between px-6 py-4 bg-gray-900 border-b border-white/5 sticky top-0 z-50">
         <Link href={`/${locale}`} className="flex items-center gap-2">
@@ -149,7 +150,7 @@ export default function AdminLayout({
           </Badge>
           <button 
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-1 text-gray-400 hover:text-white bg-transparent border-0 cursor-pointer"
+            className="p-1 text-muted-foreground hover:text-white bg-transparent border-0 cursor-pointer hidden"
           >
             {sidebarOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -192,11 +193,11 @@ export default function AdminLayout({
                     flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold tracking-wide transition-all group
                     ${active 
                       ? 'bg-gradient-to-r from-blue-600/20 to-cyan-500/10 text-cyan-400 border-l-4 border-cyan-500 shadow-md shadow-cyan-950/20' 
-                      : 'text-gray-400 hover:text-white hover:bg-white/5 border-l-4 border-transparent'
+                      : 'text-muted-foreground hover:text-white hover:bg-white/5 border-l-4 border-transparent'
                     }
                   `}
                 >
-                  <item.icon className={`h-4.5 w-4.5 shrink-0 transition-colors ${active ? 'text-cyan-400' : 'text-gray-400 group-hover:text-white'}`} />
+                  <item.icon className={`h-4.5 w-4.5 shrink-0 transition-colors ${active ? 'text-cyan-400' : 'text-muted-foreground group-hover:text-white'}`} />
                   {item.label}
                 </Link>
               )
@@ -207,7 +208,7 @@ export default function AdminLayout({
         {/* Sidebar Footer */}
         <div className="p-4 border-t border-white/5 bg-gray-950">
           <Link href={`/${locale}`}>
-            <Button variant="ghost" className="w-full text-gray-400 hover:text-white flex items-center gap-2 justify-start hover:bg-white/5 rounded-xl">
+            <Button variant="ghost" className="w-full text-muted-foreground hover:text-white flex items-center gap-2 justify-start hover:bg-white/5 rounded-xl">
               <ArrowLeft className="h-4 w-4" />
               <span>Ana Sayfaya Dön</span>
             </Button>
@@ -216,7 +217,7 @@ export default function AdminLayout({
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-screen overflow-y-auto bg-gray-950">
+      <main className="flex-1 flex flex-col h-screen overflow-y-auto bg-gray-950 pb-16 sm:pb-0">
         {/* Top Header - Desktop only */}
         <header className="hidden md:flex items-center justify-between px-8 py-5 bg-gray-900 border-b border-white/5 sticky top-0 z-30">
           <div className="flex items-center gap-2">
@@ -244,6 +245,9 @@ export default function AdminLayout({
           className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 md:hidden animate-fade-in"
         />
       )}
+
+      {/* Admin Bottom Nav for Mobile */}
+      <BottomNav locale={locale} role="ADMIN" />
     </div>
   )
 }

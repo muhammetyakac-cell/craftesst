@@ -10,8 +10,11 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ArrowLeft, Upload, Trash2, CheckCircle2, ImageIcon } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { useTranslation } from '@/components/providers/I18nProvider'
 import { compressImage } from '@/lib/image-compress'
+import Image from 'next/image'
 import { uploadPortfolioImage, deletePortfolioImage } from '@/app/actions/portfolio'
+import { uploadSecureImage } from '@/app/actions/upload'
 
 interface PortfolioItem {
   id: string
@@ -27,6 +30,8 @@ export default function PortfolioDashboardPage({
   const { locale } = use(params)
   const router = useRouter()
   const supabase = createClient()
+
+  const { t } = useTranslation()
 
   const [loading, setLoading] = useState(true)
   const [items, setItems] = useState<PortfolioItem[]>([])
@@ -60,10 +65,13 @@ export default function PortfolioDashboardPage({
           .order('created_at', { ascending: false })
 
         if (portfolioItems) {
-          setItems(portfolioItems)
+          setItems(portfolioItems.map(item => ({
+            ...item,
+            description: item.description || ''
+          })) as any)
         }
       } else {
-        setError("Sadece ustalar portfolyo yükleyebilir.")
+        setError(t('portfolioPage.onlyPro'))
       }
       
       setLoading(false)
@@ -85,25 +93,20 @@ export default function PortfolioDashboardPage({
     try {
       // Compress the image
       const compressedFile = await compressImage(newFile)
-      const fileExt = compressedFile instanceof File ? compressedFile.name.split('.').pop() : 'jpg'
-      const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`
-      const filePath = `${user.id}/${fileName}`
-
-      // Upload to storage
-      const { error: uploadError } = await supabase.storage
-        .from('portfolio-images')
-        .upload(filePath, compressedFile)
-
-      if (uploadError) throw uploadError
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('portfolio-images')
-        .getPublicUrl(filePath)
+      // Server-side secure upload
+      const formData = new FormData()
+      formData.append('file', compressedFile as Blob)
+      formData.append('bucket', 'portfolio-images')
+      
+      const { url, error: secureUploadError } = await uploadSecureImage(formData)
+      if (secureUploadError || !url) {
+        throw new Error(secureUploadError || 'Upload failed')
+      }
 
       // Call server action to save to DB
-      await uploadPortfolioImage(publicUrl, newDesc)
+      await uploadPortfolioImage(url, newDesc)
 
-      setSuccess("Görsel portfolyoya eklendi.")
+      setSuccess(t('portfolioPage.added'))
       setNewDesc('')
       setNewFile(null)
       
@@ -120,31 +123,31 @@ export default function PortfolioDashboardPage({
           .select('*')
           .eq('professional_id', pro.id)
           .order('created_at', { ascending: false })
-        if (portfolioItems) setItems(portfolioItems)
+        if (portfolioItems) setItems(portfolioItems.map(item => ({ ...item, description: item.description || '' })) as any)
       }
       
     } catch (err: any) {
-      setError("Fotoğraf yüklenirken hata: " + err.message)
+      setError(t('portfolioPage.uploadError') + " " + err.message)
     } finally {
       setUploading(false)
     }
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Bu görseli silmek istediğinize emin misiniz?')) return
+    if (!confirm(t('portfolioPage.deleteConfirm'))) return
     try {
       await deletePortfolioImage(id)
       setItems(items.filter(item => item.id !== id))
-      setSuccess("Görsel silindi.")
+      setSuccess(t('portfolioPage.deleted'))
     } catch (err: any) {
-      setError("Silinirken hata: " + err.message)
+      setError(t('portfolioPage.deleteError') + " " + err.message)
     }
   }
 
   if (loading) {
     return (
       <div className="flex-1 flex items-center justify-center min-h-screen">
-        <div className="animate-pulse text-gray-500 font-medium">Portfolyo yükleniyor...</div>
+        <div className="animate-pulse text-gray-500 font-medium">{t('portfolioPage.loading')}</div>
       </div>
     )
   }
@@ -152,16 +155,16 @@ export default function PortfolioDashboardPage({
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
       <Link href={`/${locale}/settings`} className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 mb-6">
-        <ArrowLeft className="mr-1.5 h-4 w-4" /> Ayarlara dön
+        <ArrowLeft className="mr-1.5 h-4 w-4" /> {t('portfolioPage.backToSettings')}
       </Link>
 
       <Card className="shadow-xl border-0 bg-white">
         <CardHeader className="pb-4 border-b border-gray-50">
           <CardTitle className="text-xl font-bold flex items-center gap-2 text-gray-950">
             <ImageIcon className="h-5 w-5 text-blue-600" />
-            Portfolyo Galerisi
+            {t('portfolioPage.title')}
           </CardTitle>
-          <CardDescription>Müşterilere önceki çalışmalarınızı sergileyin.</CardDescription>
+          <CardDescription>{t('portfolioPage.desc')}</CardDescription>
         </CardHeader>
         
         <CardContent className="pt-6 space-y-8">
@@ -178,19 +181,19 @@ export default function PortfolioDashboardPage({
           )}
 
           <form onSubmit={handleUpload} className="bg-gray-50 p-6 rounded-xl border border-gray-100 space-y-4">
-            <h3 className="font-bold text-sm text-gray-800 border-b pb-2">Yeni Görsel Ekle</h3>
+            <h3 className="font-bold text-sm text-gray-800 border-b pb-2">{t('portfolioPage.newImage')}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label>Açıklama (Opsiyonel)</Label>
+                <Label>{t('portfolioPage.descLabel')}</Label>
                 <Textarea 
                   value={newDesc} 
                   onChange={(e) => setNewDesc(e.target.value)}
-                  placeholder="Bu projede ne yaptınız?" 
+                  placeholder={t('portfolioPage.descPlaceholder')} 
                   rows={3} 
                 />
               </div>
               <div className="space-y-2">
-                <Label>Fotoğraf Seçin</Label>
+                <Label>{t('portfolioPage.imageLabel')}</Label>
                 <Input 
                   type="file" 
                   accept="image/*"
@@ -202,27 +205,27 @@ export default function PortfolioDashboardPage({
                   }}
                   className="h-auto py-2"
                 />
-                {newFile && <p className="text-xs text-gray-500 mt-1">Seçilen dosya: {newFile.name}</p>}
+                {newFile && <p className="text-xs text-gray-500 mt-1">{t('portfolioPage.selectedFile')} {newFile.name}</p>}
               </div>
             </div>
             <div className="flex justify-end pt-2">
               <Button type="submit" disabled={uploading || !newFile} className="bg-blue-600 hover:bg-blue-700">
-                {uploading ? 'Yükleniyor...' : 'Portfolyoya Ekle'}
+                {uploading ? t('portfolioPage.uploading') : t('portfolioPage.addToPortfolio')}
               </Button>
             </div>
           </form>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
             {items.length === 0 ? (
-              <div className="col-span-full py-12 text-center text-gray-400">
+              <div className="col-span-full py-12 text-center text-muted-foreground">
                 <ImageIcon className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                <p>Henüz portfolyo görseli yüklemediniz.</p>
+                <p>{t('portfolioPage.empty')}</p>
               </div>
             ) : (
               items.map(item => (
                 <div key={item.id} className="group relative rounded-xl overflow-hidden border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow">
-                  <div className="aspect-video w-full bg-gray-100 overflow-hidden">
-                    <img src={item.image_url} alt={item.description || "Portfolio"} className="w-full h-full object-cover" />
+                  <div className="relative aspect-video w-full bg-gray-100 overflow-hidden">
+                    <Image src={item.image_url} alt={item.description || "Portfolio"} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
                   </div>
                   {item.description && (
                     <div className="p-3 text-sm text-gray-600 border-t border-gray-100">
@@ -232,7 +235,7 @@ export default function PortfolioDashboardPage({
                   <button
                     onClick={() => handleDelete(item.id)}
                     className="absolute top-2 right-2 p-2 bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
-                    title="Sil"
+                    title={t('portfolioPage.deleteTitle')}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

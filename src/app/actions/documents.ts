@@ -2,10 +2,13 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { logger } from '@/lib/logger';
 import { createNotification } from './notifications';
+import { singular } from '@/lib/supabase/normalize';
 
 export async function uploadProfessionalDocument(documentType: string, fileUrl: string) {
-  const supabase = await createClient();
+  try {
+    const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
   if (authError || !user) {
@@ -33,16 +36,22 @@ export async function uploadProfessionalDocument(documentType: string, fileUrl: 
     });
 
   if (error) {
-    console.error("Failed to insert document:", error);
-    return { error: error.message };
+    logger.error(error, { extra: { message: "Failed to insert document" } })
+    return { error: error.message }
   }
 
   revalidatePath('/[locale]/(shared)/settings', 'layout');
   return { success: true };
+  } catch (err: unknown) {
+    const e = err as Error;
+    logger.error(e, { extra: { message: 'Unexpected error in uploadProfessionalDocument' } });
+    return { error: 'INTERNAL_ERROR' };
+  }
 }
 
 export async function deleteProfessionalDocument(documentId: string) {
-  const supabase = await createClient();
+  try {
+    const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
   if (authError || !user) {
@@ -67,16 +76,23 @@ export async function deleteProfessionalDocument(documentId: string) {
     .eq('professional_id', professional.id);
 
   if (error) {
+    logger.error(error, { extra: { message: "Failed to delete document", documentId, professionalId: professional.id } })
     return { error: error.message };
   }
 
   revalidatePath('/[locale]/(shared)/settings', 'layout');
   return { success: true };
+  } catch (err: unknown) {
+    const e = err as Error;
+    logger.error(e, { extra: { message: 'Unexpected error in deleteProfessionalDocument' } });
+    return { error: 'INTERNAL_ERROR' };
+  }
 }
 
 // Admin Action
 export async function updateDocumentStatus(documentId: string, status: 'APPROVED' | 'REJECTED', rejectionReason: string = '') {
-  const supabase = await createClient();
+  try {
+    const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
   if (authError || !user) {
@@ -107,11 +123,13 @@ export async function updateDocumentStatus(documentId: string, status: 'APPROVED
     .single();
 
   if (updateError || !doc) {
+    logger.error(updateError || new Error("Document not found"), { extra: { message: "Failed to update document status", documentId } })
     return { error: updateError?.message || 'Failed to update document' };
   }
 
   // Send notification to the professional
-  const proUserId = (doc.professionals as any).user_id;
+  const proUserId = singular(doc.professionals)?.user_id;
+  if (!proUserId) return { error: 'Professional user not found' };
   const title = status === 'APPROVED' ? 'Belgeniz Onaylandı' : 'Belgeniz Reddedildi';
   const body = status === 'APPROVED' 
     ? `${doc.document_type} belgeniz başarıyla incelendi ve onaylandı.` 
@@ -121,4 +139,9 @@ export async function updateDocumentStatus(documentId: string, status: 'APPROVED
 
   revalidatePath('/[locale]/(admin)/admin/professionals/[id]', 'page');
   return { success: true };
+  } catch (err: unknown) {
+    const e = err as Error;
+    logger.error(e, { extra: { message: 'Unexpected error in updateDocumentStatus' } });
+    return { error: 'INTERNAL_ERROR' };
+  }
 }

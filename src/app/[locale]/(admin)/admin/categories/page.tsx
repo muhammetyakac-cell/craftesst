@@ -16,7 +16,7 @@ import {
   Tag
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { createCategory, updateCategory } from '@/app/actions/admin'
+import { createCategory, updateCategory } from '@/app/actions/admin/categories'
 
 export default function CategoriesAdminPage({
   params,
@@ -139,7 +139,7 @@ export default function CategoriesAdminPage({
     return (
       <div className="flex flex-col items-center justify-center min-h-[300px]">
         <div className="animate-spin h-8 w-8 border-4 border-cyan-500 border-t-transparent rounded-full mb-3" />
-        <p className="text-gray-400 text-sm">Hizmet kategorileri yükleniyor...</p>
+        <p className="text-muted-foreground text-sm">Hizmet kategorileri yükleniyor...</p>
       </div>
     )
   }
@@ -153,7 +153,7 @@ export default function CategoriesAdminPage({
             <span>Kategori Yönetimi</span>
             <FolderTree className="h-6 w-6 text-cyan-500" />
           </h1>
-          <p className="text-gray-400 text-sm mt-1">Platformdaki hizmet kollarını listeleyin, yeni iş kolları tanımlayın ve teklif token maliyetlerini düzenleyin.</p>
+          <p className="text-muted-foreground text-sm mt-1">Platformdaki hizmet kollarını listeleyin, yeni iş kolları tanımlayın ve teklif token maliyetlerini düzenleyin.</p>
         </div>
         <Button
           onClick={() => setShowAddForm(true)}
@@ -171,7 +171,7 @@ export default function CategoriesAdminPage({
             {/* Desktop Table View */}
             <table className="hidden lg:table w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-gray-950 text-gray-400 text-xs font-bold uppercase tracking-wider border-b border-white/5">
+                <tr className="bg-gray-950 text-muted-foreground text-xs font-bold uppercase tracking-wider border-b border-white/5">
                   <th className="py-4 px-5">Slug / Kod</th>
                   <th className="py-4 px-5">Kategori Adı (EN)</th>
                   <th className="py-4 px-5">Kategori Adı (NL)</th>
@@ -188,8 +188,8 @@ export default function CategoriesAdminPage({
                       {cat.slug}
                     </td>
                     <td className="py-4 px-5 text-white font-semibold">{cat.name_en}</td>
-                    <td className="py-4 px-5 text-gray-300 font-semibold">{cat.name_nl}</td>
-                    <td className="py-4 px-5 text-gray-300 font-semibold">{cat.name_fr}</td>
+                    <td className="py-4 px-5 text-muted-foreground font-semibold">{cat.name_nl}</td>
+                    <td className="py-4 px-5 text-muted-foreground font-semibold">{cat.name_fr}</td>
                     <td className="py-4 px-5 text-center font-bold">
                       <Badge className="bg-yellow-500/10 text-yellow-400 border-yellow-500/20 px-2.5 py-0.5">
                         🪙 {cat.token_cost} token
@@ -211,9 +211,9 @@ export default function CategoriesAdminPage({
                         variant="ghost"
                         size="sm"
                         onClick={() => setEditingCategory(cat)}
-                        className="text-gray-400 hover:text-white rounded-lg hover:bg-white/5 font-semibold text-xs border border-transparent hover:border-white/5"
+                        className="text-muted-foreground hover:text-white rounded-lg hover:bg-white/5 font-semibold text-xs border border-transparent hover:border-white/5"
                       >
-                        <Settings className="h-4 w-4 mr-1 text-gray-400" />
+                        <Settings className="h-4 w-4 mr-1 text-muted-foreground" />
                         Düzenle
                       </Button>
                     </td>
@@ -223,35 +223,35 @@ export default function CategoriesAdminPage({
             </table>
 
             {/* Mobile/Tablet Card View */}
-            <div className="lg:hidden block divide-y divide-white/5">
+            <div className="lg:hidden p-4 grid gap-4 bg-gray-950">
               {categories.map((cat) => (
-                <div key={cat.id} className="p-4 space-y-3">
+                <div key={cat.id} className="bg-gray-900 border border-white/10 rounded-xl p-4 space-y-4 shadow-sm relative">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-cyan-400 text-xs font-bold">{cat.slug}</span>
+                    <span className="font-mono text-cyan-400 text-sm font-extrabold">{cat.slug}</span>
                     <Badge className="bg-yellow-500/10 text-yellow-400 border-yellow-500/20 px-2.5 py-0.5 font-bold">
                       🪙 {cat.token_cost} token
                     </Badge>
                   </div>
                   
-                  <div className="space-y-1.5 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-gray-500 text-xs">EN:</span>
+                  <div className="space-y-2 text-sm bg-gray-950/50 p-3 rounded-lg border border-white/5">
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-500 text-xs font-bold">EN:</span>
                       <span className="text-white font-semibold">{cat.name_en}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500 text-xs">NL:</span>
-                      <span className="text-gray-300 font-semibold">{cat.name_nl}</span>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-500 text-xs font-bold">NL:</span>
+                      <span className="text-muted-foreground font-semibold">{cat.name_nl}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-500 text-xs">FR:</span>
-                      <span className="text-gray-300 font-semibold">{cat.name_fr}</span>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-500 text-xs font-bold">FR:</span>
+                      <span className="text-muted-foreground font-semibold">{cat.name_fr}</span>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between pt-2 border-t border-white/5">
                     <div className="flex items-center gap-2">
-                      <span className="text-gray-400 text-xs">Durum:</span>
-                      <label className="relative inline-flex items-center cursor-pointer min-h-[44px]">
+                      <span className="text-xs text-muted-foreground font-semibold">Durum:</span>
+                      <label className="relative inline-flex items-center cursor-pointer justify-center scale-90">
                         <input
                           type="checkbox"
                           checked={cat.is_active}
@@ -263,12 +263,12 @@ export default function CategoriesAdminPage({
                     </div>
                     
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       onClick={() => setEditingCategory(cat)}
-                      className="text-gray-400 hover:text-white rounded-lg hover:bg-white/5 font-semibold text-xs border border-transparent hover:border-white/5 py-2 px-3 min-h-[44px]"
+                      className="text-muted-foreground border-white/10 hover:bg-white/5 font-bold h-8 text-xs px-3 rounded-lg"
                     >
-                      <Settings className="h-4 w-4 mr-1 text-gray-400" />
+                      <Settings className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
                       Düzenle
                     </Button>
                   </div>
@@ -288,7 +288,7 @@ export default function CategoriesAdminPage({
                 <Tag className="h-5 w-5 text-cyan-500" />
                 Yeni Hizmet Kategorisi Tanımla
               </CardTitle>
-              <CardDescription className="text-gray-400 text-xs">
+              <CardDescription className="text-muted-foreground text-xs">
                 Sisteme yeni bir iş alanı tanımlayın. Bu alan hemen müşterilerin ilan açma sihirbazında listelenecektir.
               </CardDescription>
             </CardHeader>
@@ -296,7 +296,7 @@ export default function CategoriesAdminPage({
               <form onSubmit={handleAddSubmit} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="catSlug" className="text-xs text-gray-400 font-bold uppercase tracking-wider">Slug / Sistem Kodu *</Label>
+                    <Label htmlFor="catSlug" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Slug / Sistem Kodu *</Label>
                     <Input
                       id="catSlug"
                       required
@@ -307,7 +307,7 @@ export default function CategoriesAdminPage({
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="catCost" className="text-xs text-gray-400 font-bold uppercase tracking-wider">Teklif Token Maliyeti *</Label>
+                    <Label htmlFor="catCost" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Teklif Token Maliyeti *</Label>
                     <select
                       id="catCost"
                       value={tokenCost}
@@ -322,7 +322,7 @@ export default function CategoriesAdminPage({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="catNameEN" className="text-xs text-gray-400 font-bold uppercase tracking-wider">İngilizce Başlık (EN) *</Label>
+                  <Label htmlFor="catNameEN" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">İngilizce Başlık (EN) *</Label>
                   <Input
                     id="catNameEN"
                     required
@@ -334,7 +334,7 @@ export default function CategoriesAdminPage({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="catNameNL" className="text-xs text-gray-400 font-bold uppercase tracking-wider">Felemenkçe Başlık (NL) *</Label>
+                  <Label htmlFor="catNameNL" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Felemenkçe Başlık (NL) *</Label>
                   <Input
                     id="catNameNL"
                     required
@@ -346,7 +346,7 @@ export default function CategoriesAdminPage({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="catNameFR" className="text-xs text-gray-400 font-bold uppercase tracking-wider">Fransızca Başlık (FR) *</Label>
+                  <Label htmlFor="catNameFR" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Fransızca Başlık (FR) *</Label>
                   <Input
                     id="catNameFR"
                     required
@@ -361,7 +361,7 @@ export default function CategoriesAdminPage({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="flex-1 border border-white/10 hover:bg-white/5 text-gray-400 rounded-xl font-bold h-11"
+                    className="flex-1 border border-white/10 hover:bg-white/5 text-muted-foreground rounded-xl font-bold h-11"
                     onClick={() => setShowAddForm(false)}
                   >
                     Vazgeç
@@ -389,7 +389,7 @@ export default function CategoriesAdminPage({
                 <Settings className="h-5 w-5 text-cyan-500" />
                 Kategori Düzenle ({editingCategory.slug})
               </CardTitle>
-              <CardDescription className="text-gray-400 text-xs">
+              <CardDescription className="text-muted-foreground text-xs">
                 Kategori tanımlama başlıklarını, token maliyetlerini ve durumunu güncelleyin.
               </CardDescription>
             </CardHeader>
@@ -398,13 +398,13 @@ export default function CategoriesAdminPage({
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-xs text-gray-400 font-bold uppercase tracking-wider block">Slug (Sistem Kodu)</Label>
+                    <Label className="text-xs text-muted-foreground font-bold uppercase tracking-wider block">Slug (Sistem Kodu)</Label>
                     <div className="h-10 bg-gray-950/60 border border-white/5 text-gray-500 rounded-xl flex items-center px-3 font-mono text-xs select-none">
                       {editingCategory.slug}
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="editCost" className="text-xs text-gray-400 font-bold uppercase tracking-wider">Teklif Token Maliyeti *</Label>
+                    <Label htmlFor="editCost" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Teklif Token Maliyeti *</Label>
                     <select
                       id="editCost"
                       value={editingCategory.token_cost}
@@ -419,7 +419,7 @@ export default function CategoriesAdminPage({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="editNameEN" className="text-xs text-gray-400 font-bold uppercase tracking-wider">İngilizce Başlık (EN) *</Label>
+                  <Label htmlFor="editNameEN" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">İngilizce Başlık (EN) *</Label>
                   <Input
                     id="editNameEN"
                     required
@@ -430,7 +430,7 @@ export default function CategoriesAdminPage({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="editNameNL" className="text-xs text-gray-400 font-bold uppercase tracking-wider">Felemenkçe Başlık (NL) *</Label>
+                  <Label htmlFor="editNameNL" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Felemenkçe Başlık (NL) *</Label>
                   <Input
                     id="editNameNL"
                     required
@@ -441,7 +441,7 @@ export default function CategoriesAdminPage({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="editNameFR" className="text-xs text-gray-400 font-bold uppercase tracking-wider">Fransızca Başlık (FR) *</Label>
+                  <Label htmlFor="editNameFR" className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Fransızca Başlık (FR) *</Label>
                   <Input
                     id="editNameFR"
                     required
@@ -472,7 +472,7 @@ export default function CategoriesAdminPage({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="flex-1 border border-white/10 hover:bg-white/5 text-gray-400 rounded-xl font-bold h-11"
+                    className="flex-1 border border-white/10 hover:bg-white/5 text-muted-foreground rounded-xl font-bold h-11"
                     onClick={() => setEditingCategory(null)}
                   >
                     Vazgeç

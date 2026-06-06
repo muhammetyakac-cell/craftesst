@@ -1,12 +1,28 @@
 'use server'
 
+import type { Database } from '@/types/supabase'
+type ChatRoom = Database['public']['Tables']['chat_rooms']['Row']
+
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { logger } from '@/lib/logger'
 
 export async function getOrCreateChatRoom(jobRequestId: string, customerId: string, professionalId: string) {
+  try {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { success: false, error: 'UNAUTHORIZED' }
 
   // Sadece yetkili olan taraflar çağırabilir (RLS koruyor ama biz de kontrol edelim)
+  if (user.id !== customerId) {
+    const { data: pro } = await supabase
+      .from('professionals').select('user_id')
+      .eq('id', professionalId).single()
+    
+    if (!pro || pro.user_id !== user.id) {
+      return { success: false, error: 'NOT_A_PARTICIPANT' }
+    }
+  }
   const { data: existingRoom, error: fetchError } = await supabase
     .from('chat_rooms')
     .select('*')
@@ -15,7 +31,7 @@ export async function getOrCreateChatRoom(jobRequestId: string, customerId: stri
     .single()
 
   if (existingRoom) {
-    return { success: true, room: existingRoom }
+    return { success: true, room: existingRoom as ChatRoom }
   }
 
   if (fetchError && fetchError.code !== 'PGRST116') {
@@ -38,10 +54,15 @@ export async function getOrCreateChatRoom(jobRequestId: string, customerId: stri
     return { success: false, error: insertError.message }
   }
 
-  return { success: true, room: newRoom }
+  return { success: true, room: newRoom as ChatRoom }
+  } catch (e: any) {
+    logger.error(e, { extra: { message: 'getOrCreateChatRoom failed', jobRequestId, professionalId } })
+    return { success: false, error: 'INTERNAL_ERROR' }
+  }
 }
 
 export async function sendMessage(roomId: string, messageText: string) {
+  try {
   const supabase = await createClient()
 
   const { data: { user } } = await supabase.auth.getUser()
@@ -68,9 +89,14 @@ export async function sendMessage(roomId: string, messageText: string) {
     .eq('id', roomId)
 
   return { success: true, message }
+  } catch (e: any) {
+    logger.error(e, { extra: { message: 'sendMessage failed', roomId } })
+    return { success: false, error: 'INTERNAL_ERROR' }
+  }
 }
 
 export async function getChatMessages(roomId: string) {
+  try {
   const supabase = await createClient()
 
   const { data: messages, error } = await supabase
@@ -84,4 +110,8 @@ export async function getChatMessages(roomId: string) {
   }
 
   return { success: true, messages }
+  } catch (e: any) {
+    logger.error(e, { extra: { message: 'getChatMessages failed', roomId } })
+    return { success: false, error: 'INTERNAL_ERROR' }
+  }
 }

@@ -154,7 +154,8 @@
     "signupCustomerQuote": "Ik vond meteen een expert om de elektrische installatie van mijn nieuw verhuisde huis te laten doen.",
     "signupCustomerQuoteAuthor": "Klantbeoordeling",
     "signupProQuote": "Registreren was erg eenvoudig, nu bereik ik direct honderden klanten.",
-    "signupProQuoteAuthor": "Een Belgische Vakman"
+    "signupProQuoteAuthor": "Een Belgische Vakman",
+    "allRightsReserved": "Alle rechten voorbehouden."
   },
   "feed": {
     "title": "Klussen Feed",
@@ -252,5 +253,217 @@
     "footerPopCategories": "Populaire Categorieën",
     "footerCopyright": "© 2026 craftmatch.be — België SRL/BV. Alle rechten voorbehouden.",
     "footerPowered": "Powered by craftmatch.be SRL"
+  },
+  "proposals": {
+    "title": "Mijn Offertes",
+    "desc": "Klussen waarvoor u contactgegevens hebt ontgrendeld en offertes hebt ingediend.",
+    "backToFeed": "Terug naar Werkaanbod",
+    "emptyTitle": "Nog geen offertes",
+    "emptyDesc": "Blader door het werkaanbod, ontgrendel klusdetails en dien uw eerste offerte in.",
+    "browseFeed": "Bekijk Werkaanbod",
+    "yourProposal": "UW OFFERTE",
+    "noMessage": "Nog geen offertebericht. Schrijf er een via de detailpagina.",
+    "customerInfo": "KLANTGEGEVENS",
+    "nameNotSpecified": "Naam niet opgegeven",
+    "viewDetails": "Bekijk & Bewerk",
+    "day": "dag",
+    "statusPending": "In afwachting",
+    "statusAccepted": "Geaccepteerd",
+    "statusRejected": "Afgewezen",
+    "statusWithdrawn": "Ingetrokken",
+    "urgencyNormal": "Normaal",
+    "urgencyUrgent": "Dringend",
+    "urgencyEmergency": "Noodgeval",
+    "withdrawBtn": "Intrekken",
+    "withdrawTitle": "Voorstel intrekken",
+    "withdrawConfirm": "Weet u zeker dat u dit voorstel wilt intrekken? Deze actie kan niet ongedaan worden gemaakt. U kunt later desgewenst opnieuw een voorstel sturen.",
+    "cancel": "Annuleren",
+    "withdrawing": "Intrekken...",
+    "yesWithdraw": "Ja, intrekken"
+  },
+  "wallet": {
+    "title": "Tokens Kopen",
+    "back": "Terug",
+    "popular": "Populair",
+    "token": "token",
+    "perToken": "/token",
+    "buy": "Kopen",
+    "transactionHistory": "Transactiegeschiedenis",
+    "noTransactions": "Nog geen transacties.",
+    "balanceAfter": "Saldo",
+    "typePurchase": "Aankoop",
+    "typeSpend": "Uitgave",
+    "typeExpire": "Verlopen",
+    "typeGift": "Cadeau"
+  },
+  "profile": {
+    "title": "Professioneel Profiel",
+    "desc": "Update uw profiel en portfolio.",
+    "accountInfo": "Accountinformatie",
+    "fullName": "Volledige Naam",
+    "phone": "Telefoonnummer",
+    "phoneHint": "Vakmensen kunnen contact met u opnemen via dit nummer wanneer zij een voorstel indienen.",
+    "email": "E-mailadres",
+    "emailHint": "E-mailadres kan niet worden gewijzigd.",
+    "save": "Wijzigingen Opslaan",
+    "saving": "Opslaan...",
+    "success": "Uw profiel is succesvol bijgewerkt!",
+    "loading": "Laden...",
+    "viewPublicProfile": "Bekijk Openbaar Profiel",
+    "saved": "Wijzigingen opgeslagen.",
+    "generalInfo": "Algemene Info",
+    "companyName": "Bedrijfsnaam / Merk",
+    "city": "Stad",
+    "postalCode": "Postcode",
+    "bio": "Over Mij / Bio",
+    "bioPlaceholder": "Vertel klanten over uzelf en uw ervaring...",
+    "portfolioTitle": "Portfolio Uploaden & Beheren",
+    "portfolioDesc": "Voeg foto's toe van uw eerdere werk. Het bouwt vertrouwen op.",
+    "portfolioDelete": "Verwijderen",
+    "portfolioDeleteConfirm": "Weet u zeker dat u wilt verwijderen?",
+    "portfolioNew": "Nieuw Portfolio Toevoegen",
+    "portfolioDescLabel": "Beschrijving (bijv. Complete Keukenrenovatie)",
+    "portfolioDescPlaceholder": "Korte beschrijving...",
+    "portfolioBudgetLabel": "Budget (€) - Optioneel",
+    "portfolioBudgetPlaceholder": "bijv. 2500",
+    "portfolioUpload": "Kies en Upload Foto",
+    "portfolioUploadError": "Er is een fout opgetreden tijdens het uploaden."
+  },
+  "portfolioPage": {
+    "backToSettings": "Terug naar Instellingen",
+    "title": "Portfolio Galerij",
+    "desc": "Toon uw eerdere werk aan klanten.",
+    "newImage": "Nieuwe Afbeelding Toevoegen",
+    "descLabel": "Beschrijving (Optioneel)",
+    "descPlaceholder": "Wat heeft u gedaan in dit project?",
+    "imageLabel": "Selecteer Foto",
+    "selectedFile": "Geselecteerd bestand:",
+    "uploading": "Uploaden...",
+    "addToPortfolio": "Toevoegen aan Portfolio",
+    "empty": "U heeft nog geen portfolio-afbeeldingen geüpload.",
+    "added": "Afbeelding toegevoegd aan portfolio.",
+    "deleted": "Afbeelding verwijderd.",
+    "deleteConfirm": "Weet u zeker dat u deze afbeelding wilt verwijderen?",
+    "deleteTitle": "Verwijderen",
+    "uploadError": "Fout bij uploaden foto:",
+    "deleteError": "Fout bij verwijderen:",
+    "onlyPro": "Alleen vakmannen kunnen portfolio's uploaden.",
+    "loading": "Portfolio laden..."
+  },
+  "common": {
+    "all": "Alle",
+    "normal": "Normaal",
+    "urgent": "Dringend",
+    "emergency": "Noodgeval",
+    "newest": "Nieuwste",
+    "oldest": "Oudste",
+    "searchCity": "Zoek stad...",
+    "clear": "Wissen",
+    "demand": "Aanvraag",
+    "verifiedPro": "Geverifieerde Vakmannen",
+    "jobRequest": "Klusaanvragen",
+    "customerRating": "Klantbeoordeling",
+    "comingSoon": "Binnenkort",
+    "otherCategory": "Andere categorie",
+    "accepted": "Geaccepteerd",
+    "applied": "Toegepast",
+    "noJobsFound": "Geen taken gevonden",
+    "changeFilters": "Pas de filters aan om meer taken te ontdekken.",
+    "jobsFound": "taken gevonden",
+    "skip_to_content": "Overslaan naar inhoud",
+    "close": "Sluiten"
+  },
+  "categoriesDesc": "De meest gevraagde diensten voor woningonderhoud in België deze week.",
+  "howItWorksDesc": "De juiste vakman vinden is zó eenvoudig met craftmatch.be.",
+  "guaranteeBtn": "Meer details",
+  "settings": {
+    "portfolioGallery": "Referentiefoto's / Portfoliogalerij",
+    "portfolioMovedTitle": "Portfoliobeheer verplaatst",
+    "portfolioMovedDesc": "U kunt nu uw werk in meer detail (met beschrijvingen) uploaden en beheren.",
+    "verificationVault": "Documentverificatiecentrum",
+    "verificationDesc": "Upload uw commerciële documenten of identiteitsbewijs om een vertrouwde vakman-badge te krijgen. Geüploade documenten worden strikt vertrouwelijk behandeld.",
+    "docIdentity": "Identiteitskaart / Paspoort",
+    "docInsurance": "Verzekeringspolis",
+    "docOther": "Document",
+    "statusPending": "In afwachting",
+    "statusApproved": "Goedgekeurd",
+    "statusRejected": "Afgewezen",
+    "docUploaded": "Document geüpload naar het systeem.",
+    "uploadNewDoc": "Nieuw bestand uploaden",
+    "uploading": "Uploaden...",
+    "chooseAndUpload": "Kies en upload bestand",
+    "saveChanges": "Wijzigingen opslaan"
+  },
+  "search": {
+    "redirecting": "Doorverwijzen, even geduld...",
+    "loading": "Laden..."
+  },
+  "chat": {
+    "chatOpen": "Chat open",
+    "loadingMessages": "Berichten laden...",
+    "noMessages": "Nog geen berichten.",
+    "startChat": "Stuur hieronder een bericht om de chat te starten."
+  },
+  "notifications": {
+    "markAllRead": "Alles als gelezen markeren",
+    "noUnread": "Geen ongelezen meldingen.",
+    "markAsRead": "Markeren als gelezen"
+  },
+  "theme": {
+    "toggle": "Thema wisselen"
+  },
+  "security": {
+    "badge": "VEILIG",
+    "title": "Alleen Officiële en Geverifieerde Vakmensen",
+    "desc": "Weten wie u in uw huis of werkplaats toelaat is uw grootste recht. Alle vakmensen op CraftMatch worden gecontroleerd en goedgekeurd via het officiële Belgische registratiesysteem (KBO) en btw-nummer. Niemand die zich willekeurig registreert, kan een bod doen.",
+    "check1": "Controle Officiële Bedrijfsregistratie (KBO)",
+    "check2": "Verificatie Actief Btw-nummer",
+    "check3": "Echte Klantbeoordelingen en Transparante Score",
+    "secureService": "Veilige Service",
+    "secureServiceDesc": "U bent veilig bij elke stap.",
+    "happyCustomer": "Tevreden Klant"
+  },
+  "testimonials": {
+    "title": "Wat Onze Klanten Zeggen?",
+    "desc": "Slechts enkele van de duizenden gelukkige klanten die hun vakman vonden via CraftMatch.",
+    "review1": "\"Ik ontving 3 verschillende aanbiedingen voor mijn keukenrenovatie. De vakman die kwam werkte erg schoon en was precies op tijd klaar. Zeker een aanrader.\"",
+    "review2": "\"Ik opende 's avonds een verzoek voor een dringend loodgietersprobleem. Een goedgekeurde vakman reageerde in slechts 15 minuten. Zeer snel en betrouwbaar systeem.\"",
+    "review3": "\"Weten dat KBO- en BTW-nummers worden gecontroleerd, gaf me veel vertrouwen. Geweldig om te weten dat de vakmensen die naar het huis komen officieel geregistreerd zijn.\""
+  },
+  "errors": {
+    "invalidCredentials": "E-mailadres of wachtwoord is onjuist.",
+    "emailAlreadyInUse": "Dit e-mailadres is al in gebruik.",
+    "passwordTooShort": "Wachtwoord moet minimaal 6 tekens lang zijn.",
+    "invalidEmail": "Voer een geldig e-mailadres in.",
+    "requiredField": "Dit veld is verplicht.",
+    "successRegistration": "Succesvol geregistreerd! Doorverwijzen..."
+  },
+  "empty": {
+    "customerJobs": {
+      "title": "Nog geen klusaanvragen.",
+      "desc": "U heeft nog geen klusaanvragen aangemaakt. Maak er nu een aan om offertes van vakmensen te ontvangen.",
+      "action": "Klusaanvraag Aanmaken"
+    },
+    "jobProposals": {
+      "title": "Nog geen offertes.",
+      "desc": "Vakmensen hebben nog geen offertes voor deze klus ingediend. We sturen u een melding zodra ze dit doen."
+    },
+    "proFeed": {
+      "title": "Geen klussen gevonden.",
+      "desc": "Er zijn momenteel geen open klussen die aan uw criteria voldoen. Probeer uw filters te wijzigen of kom later terug.",
+      "action": "Filters Wissen"
+    },
+    "proProposals": {
+      "title": "Geen offertes verzonden.",
+      "desc": "U heeft nog geen offertes naar klanten verzonden. Bekijk het klusoverzicht om kansen te vinden.",
+      "action": "Bekijk Klussen"
+    }
+  },
+  "a11y": {
+    "menu": "Menu"
+  },
+  "admin": {
+    "otherMenus": "Andere menu's",
+    "otherMenusDesc": "Toegang tot andere admin pagina's."
   }
 }
